@@ -1,0 +1,539 @@
+{
+ "success": true,
+ "flights": [
+  {
+   "price": 920,
+   "currency": "SGD",
+   "legs": [
+    {
+     "departure_airport": "Singapore Changi International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2026-12-21T20:15:00",
+     "arrival_time": "2026-12-21T21:25:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "718",
+     "departure_airport_name": "Singapore Changi Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Chek Lap Kok International Airport",
+     "departure_time": "2026-12-22T07:15:00",
+     "arrival_time": "2026-12-22T11:15:00",
+     "duration": 240,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "138",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Hong Kong International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Chek Lap Kok International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2027-01-02T18:35:00",
+     "arrival_time": "2027-01-02T22:40:00",
+     "duration": 245,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "137",
+     "departure_airport_name": "Hong Kong International Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Singapore Changi International Airport",
+     "departure_time": "2027-01-03T06:05:00",
+     "arrival_time": "2027-01-03T07:15:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "701",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Singapore Changi Airport",
+     "aircraft": "Airbus A321neo",
+     "legroom": "28 inches",
+     "amenities": {
+      "power": true
+     }
+    }
+   ],
+   "primary_airline_name": "AirAsia",
+   "self_transfer": false,
+   "mixed_cabin": false,
+   "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNTSU4SGTIwMjYtMTItMjFUMjA6MTU6MDArMDg6MDAaA0tVTCIZMjAyNi0xMi0yMVQyMToyNTowMCswODowMCoCQUsyAzcxODoCQUtCAzcxOEgBUgMzMjAKWQoDS1VMEhkyMDI2LTEyLTIyVDA3OjE1OjAwKzA4OjAwGgNIS0ciGTIwMjYtMTItMjJUMTE6MTU6MDArMDg6MDAqAkFLMgMxMzg6AkFLQgMxMzhIAVIDMzJBEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\"]",
+   "primary_airline": "AK",
+   "layovers": [
+    {
+     "airport": "KUL",
+     "duration": 590,
+     "overnight": true
+    }
+   ],
+   "return_flight": {
+    "primary_airline_name": "AirAsia",
+    "self_transfer": false,
+    "mixed_cabin": false,
+    "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNIS0cSGTIwMjctMDEtMDJUMTg6MzU6MDArMDg6MDAaA0tVTCIZMjAyNy0wMS0wMlQyMjo0MDowMCswODowMCoCQUsyAzEzNzoCQUtCAzEzN0gBUgMzMjAKWQoDS1VMEhkyMDI3LTAxLTAzVDA2OjA1OjAwKzA4OjAwGgNTSU4iGTIwMjctMDEtMDNUMDc6MTU6MDArMDg6MDAqAkFLMgM3MDE6AkFLQgM3MDFIAVIDMzJREgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\",[\"ClkKA1NJThIZMjAyNi0xMi0yMVQyMDoxNTowMCswODowMBoDS1VMIhkyMDI2LTEyLTIxVDIxOjI1OjAwKzA4OjAwKgJBSzIDNzE4OgJBS0IDNzE4SAFSAzMyMApZCgNLVUwSGTIwMjYtMTItMjJUMDc6MTU6MDArMDg6MDAaA0hLRyIZMjAyNi0xMi0yMlQxMToxNTowMCswODowMCoCQUsyAzEzODoCQUtCAzEzOEgBUgMzMkE\\u003d\"]]",
+    "primary_airline": "AK",
+    "layovers": [
+     {
+      "airport": "KUL",
+      "duration": 445,
+      "overnight": true
+     }
+    ]
+   }
+  },
+  {
+   "price": 920,
+   "currency": "SGD",
+   "legs": [
+    {
+     "departure_airport": "Singapore Changi International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2026-12-21T20:15:00",
+     "arrival_time": "2026-12-21T21:25:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "718",
+     "departure_airport_name": "Singapore Changi Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Chek Lap Kok International Airport",
+     "departure_time": "2026-12-22T07:15:00",
+     "arrival_time": "2026-12-22T11:15:00",
+     "duration": 240,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "138",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Hong Kong International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Chek Lap Kok International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2027-01-02T18:35:00",
+     "arrival_time": "2027-01-02T22:40:00",
+     "duration": 245,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "137",
+     "departure_airport_name": "Hong Kong International Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Singapore Changi International Airport",
+     "departure_time": "2027-01-03T07:10:00",
+     "arrival_time": "2027-01-03T08:20:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "703",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Singapore Changi Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    }
+   ],
+   "primary_airline_name": "AirAsia",
+   "self_transfer": false,
+   "mixed_cabin": false,
+   "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNTSU4SGTIwMjYtMTItMjFUMjA6MTU6MDArMDg6MDAaA0tVTCIZMjAyNi0xMi0yMVQyMToyNTowMCswODowMCoCQUsyAzcxODoCQUtCAzcxOEgBUgMzMjAKWQoDS1VMEhkyMDI2LTEyLTIyVDA3OjE1OjAwKzA4OjAwGgNIS0ciGTIwMjYtMTItMjJUMTE6MTU6MDArMDg6MDAqAkFLMgMxMzg6AkFLQgMxMzhIAVIDMzJBEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\"]",
+   "primary_airline": "AK",
+   "layovers": [
+    {
+     "airport": "KUL",
+     "duration": 590,
+     "overnight": true
+    }
+   ],
+   "return_flight": {
+    "primary_airline_name": "AirAsia",
+    "self_transfer": false,
+    "mixed_cabin": false,
+    "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNIS0cSGTIwMjctMDEtMDJUMTg6MzU6MDArMDg6MDAaA0tVTCIZMjAyNy0wMS0wMlQyMjo0MDowMCswODowMCoCQUsyAzEzNzoCQUtCAzEzN0gBUgMzMjAKWQoDS1VMEhkyMDI3LTAxLTAzVDA3OjEwOjAwKzA4OjAwGgNTSU4iGTIwMjctMDEtMDNUMDg6MjA6MDArMDg6MDAqAkFLMgM3MDM6AkFLQgM3MDNIAVIDMzIwEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\",[\"ClkKA1NJThIZMjAyNi0xMi0yMVQyMDoxNTowMCswODowMBoDS1VMIhkyMDI2LTEyLTIxVDIxOjI1OjAwKzA4OjAwKgJBSzIDNzE4OgJBS0IDNzE4SAFSAzMyMApZCgNLVUwSGTIwMjYtMTItMjJUMDc6MTU6MDArMDg6MDAaA0hLRyIZMjAyNi0xMi0yMlQxMToxNTowMCswODowMCoCQUsyAzEzODoCQUtCAzEzOEgBUgMzMkE\\u003d\"]]",
+    "primary_airline": "AK",
+    "layovers": [
+     {
+      "airport": "KUL",
+      "duration": 510,
+      "overnight": true
+     }
+    ]
+   }
+  },
+  {
+   "price": 920,
+   "currency": "SGD",
+   "legs": [
+    {
+     "departure_airport": "Singapore Changi International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2026-12-21T20:15:00",
+     "arrival_time": "2026-12-21T21:25:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "718",
+     "departure_airport_name": "Singapore Changi Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Chek Lap Kok International Airport",
+     "departure_time": "2026-12-22T07:15:00",
+     "arrival_time": "2026-12-22T11:15:00",
+     "duration": 240,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "138",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Hong Kong International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Chek Lap Kok International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2027-01-02T18:35:00",
+     "arrival_time": "2027-01-02T22:40:00",
+     "duration": 245,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "137",
+     "departure_airport_name": "Hong Kong International Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Singapore Changi International Airport",
+     "departure_time": "2027-01-03T08:10:00",
+     "arrival_time": "2027-01-03T09:20:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "705",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Singapore Changi Airport",
+     "aircraft": "Airbus A320neo",
+     "legroom": "28 inches"
+    }
+   ],
+   "primary_airline_name": "AirAsia",
+   "self_transfer": false,
+   "mixed_cabin": false,
+   "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNTSU4SGTIwMjYtMTItMjFUMjA6MTU6MDArMDg6MDAaA0tVTCIZMjAyNi0xMi0yMVQyMToyNTowMCswODowMCoCQUsyAzcxODoCQUtCAzcxOEgBUgMzMjAKWQoDS1VMEhkyMDI2LTEyLTIyVDA3OjE1OjAwKzA4OjAwGgNIS0ciGTIwMjYtMTItMjJUMTE6MTU6MDArMDg6MDAqAkFLMgMxMzg6AkFLQgMxMzhIAVIDMzJBEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\"]",
+   "primary_airline": "AK",
+   "layovers": [
+    {
+     "airport": "KUL",
+     "duration": 590,
+     "overnight": true
+    }
+   ],
+   "return_flight": {
+    "primary_airline_name": "AirAsia",
+    "self_transfer": false,
+    "mixed_cabin": false,
+    "booking_token": "[\"CAISA1NHRBoECIyXBiLOAQq2AQpZCgNIS0cSGTIwMjctMDEtMDJUMTg6MzU6MDArMDg6MDAaA0tVTCIZMjAyNy0wMS0wMlQyMjo0MDowMCswODowMCoCQUsyAzEzNzoCQUtCAzEzN0gBUgMzMjAKWQoDS1VMEhkyMDI3LTAxLTAzVDA4OjEwOjAwKzA4OjAwGgNTSU4iGTIwMjctMDEtMDNUMDk6MjA6MDArMDg6MDAqAkFLMgM3MDU6AkFLQgM3MDVIAVIDMzJOEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\",[\"ClkKA1NJThIZMjAyNi0xMi0yMVQyMDoxNTowMCswODowMBoDS1VMIhkyMDI2LTEyLTIxVDIxOjI1OjAwKzA4OjAwKgJBSzIDNzE4OgJBS0IDNzE4SAFSAzMyMApZCgNLVUwSGTIwMjYtMTItMjJUMDc6MTU6MDArMDg6MDAaA0hLRyIZMjAyNi0xMi0yMlQxMToxNTowMCswODowMCoCQUsyAzEzODoCQUtCAzEzOEgBUgMzMkE\\u003d\"]]",
+    "primary_airline": "AK",
+    "layovers": [
+     {
+      "airport": "KUL",
+      "duration": 570,
+      "overnight": true
+     }
+    ]
+   }
+  },
+  {
+   "price": 920,
+   "currency": "SGD",
+   "legs": [
+    {
+     "departure_airport": "Singapore Changi International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2026-12-21T20:15:00",
+     "arrival_time": "2026-12-21T21:25:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "718",
+     "departure_airport_name": "Singapore Changi Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Chek Lap Kok International Airport",
+     "departure_time": "2026-12-22T07:15:00",
+     "arrival_time": "2026-12-22T11:15:00",
+     "duration": 240,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "138",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Hong Kong International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Chek Lap Kok International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2027-01-02T11:55:00",
+     "arrival_time": "2027-01-02T16:00:00",
+     "duration": 245,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "139",
+     "departure_airport_name": "Hong Kong International Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Singapore Changi International Airport",
+     "departure_time": "2027-01-02T18:20:00",
+     "arrival_time": "2027-01-02T19:40:00",
+     "duration": 80,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "719",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Singapore Changi Airport",
+     "aircraft": "Airbus A320neo",
+     "legroom": "28 inches"
+    }
+   ],
+   "primary_airline_name": "AirAsia",
+   "self_transfer": false,
+   "mixed_cabin": false,
+   "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNTSU4SGTIwMjYtMTItMjFUMjA6MTU6MDArMDg6MDAaA0tVTCIZMjAyNi0xMi0yMVQyMToyNTowMCswODowMCoCQUsyAzcxODoCQUtCAzcxOEgBUgMzMjAKWQoDS1VMEhkyMDI2LTEyLTIyVDA3OjE1OjAwKzA4OjAwGgNIS0ciGTIwMjYtMTItMjJUMTE6MTU6MDArMDg6MDAqAkFLMgMxMzg6AkFLQgMxMzhIAVIDMzJBEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\"]",
+   "primary_airline": "AK",
+   "layovers": [
+    {
+     "airport": "KUL",
+     "duration": 590,
+     "overnight": true
+    }
+   ],
+   "return_flight": {
+    "primary_airline_name": "AirAsia",
+    "self_transfer": false,
+    "mixed_cabin": false,
+    "booking_token": "[\"CAISA1NHRBoECNq1BiLOAQq2AQpZCgNIS0cSGTIwMjctMDEtMDJUMTE6NTU6MDArMDg6MDAaA0tVTCIZMjAyNy0wMS0wMlQxNjowMDowMCswODowMCoCQUsyAzEzOToCQUtCAzEzOUgBUgMzMkEKWQoDS1VMEhkyMDI3LTAxLTAyVDE4OjIwOjAwKzA4OjAwGgNTSU4iGTIwMjctMDEtMDJUMTk6NDA6MDArMDg6MDAqAkFLMgM3MTk6AkFLQgM3MTlIAVIDMzJOEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\",[\"ClkKA1NJThIZMjAyNi0xMi0yMVQyMDoxNTowMCswODowMBoDS1VMIhkyMDI2LTEyLTIxVDIxOjI1OjAwKzA4OjAwKgJBSzIDNzE4OgJBS0IDNzE4SAFSAzMyMApZCgNLVUwSGTIwMjYtMTItMjJUMDc6MTU6MDArMDg6MDAaA0hLRyIZMjAyNi0xMi0yMlQxMToxNTowMCswODowMCoCQUsyAzEzODoCQUtCAzEzOEgBUgMzMkE\\u003d\"]]",
+    "primary_airline": "AK",
+    "layovers": [
+     {
+      "airport": "KUL",
+      "duration": 140
+     }
+    ]
+   }
+  },
+  {
+   "price": 920,
+   "currency": "SGD",
+   "legs": [
+    {
+     "departure_airport": "Singapore Changi International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2026-12-21T20:15:00",
+     "arrival_time": "2026-12-21T21:25:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "718",
+     "departure_airport_name": "Singapore Changi Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Chek Lap Kok International Airport",
+     "departure_time": "2026-12-22T07:15:00",
+     "arrival_time": "2026-12-22T11:15:00",
+     "duration": 240,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "138",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Hong Kong International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Chek Lap Kok International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2027-01-02T11:55:00",
+     "arrival_time": "2027-01-02T16:00:00",
+     "duration": 245,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "139",
+     "departure_airport_name": "Hong Kong International Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Singapore Changi International Airport",
+     "departure_time": "2027-01-02T19:35:00",
+     "arrival_time": "2027-01-02T20:55:00",
+     "duration": 80,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "721",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Singapore Changi Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    }
+   ],
+   "primary_airline_name": "AirAsia",
+   "self_transfer": false,
+   "mixed_cabin": false,
+   "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNTSU4SGTIwMjYtMTItMjFUMjA6MTU6MDArMDg6MDAaA0tVTCIZMjAyNi0xMi0yMVQyMToyNTowMCswODowMCoCQUsyAzcxODoCQUtCAzcxOEgBUgMzMjAKWQoDS1VMEhkyMDI2LTEyLTIyVDA3OjE1OjAwKzA4OjAwGgNIS0ciGTIwMjYtMTItMjJUMTE6MTU6MDArMDg6MDAqAkFLMgMxMzg6AkFLQgMxMzhIAVIDMzJBEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\"]",
+   "primary_airline": "AK",
+   "layovers": [
+    {
+     "airport": "KUL",
+     "duration": 590,
+     "overnight": true
+    }
+   ],
+   "return_flight": {
+    "primary_airline_name": "AirAsia",
+    "self_transfer": false,
+    "mixed_cabin": false,
+    "booking_token": "[\"CAISA1NHRBoECNq1BiLOAQq2AQpZCgNIS0cSGTIwMjctMDEtMDJUMTE6NTU6MDArMDg6MDAaA0tVTCIZMjAyNy0wMS0wMlQxNjowMDowMCswODowMCoCQUsyAzEzOToCQUtCAzEzOUgBUgMzMkEKWQoDS1VMEhkyMDI3LTAxLTAyVDE5OjM1OjAwKzA4OjAwGgNTSU4iGTIwMjctMDEtMDJUMjA6NTU6MDArMDg6MDAqAkFLMgM3MjE6AkFLQgM3MjFIAVIDMzIwEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\",[\"ClkKA1NJThIZMjAyNi0xMi0yMVQyMDoxNTowMCswODowMBoDS1VMIhkyMDI2LTEyLTIxVDIxOjI1OjAwKzA4OjAwKgJBSzIDNzE4OgJBS0IDNzE4SAFSAzMyMApZCgNLVUwSGTIwMjYtMTItMjJUMDc6MTU6MDArMDg6MDAaA0hLRyIZMjAyNi0xMi0yMlQxMToxNTowMCswODowMCoCQUsyAzEzODoCQUtCAzEzOEgBUgMzMkE\\u003d\"]]",
+    "primary_airline": "AK",
+    "layovers": [
+     {
+      "airport": "KUL",
+      "duration": 215
+     }
+    ]
+   }
+  },
+  {
+   "price": 920,
+   "currency": "SGD",
+   "legs": [
+    {
+     "departure_airport": "Singapore Changi International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2026-12-21T21:30:00",
+     "arrival_time": "2026-12-21T22:35:00",
+     "duration": 65,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "720",
+     "departure_airport_name": "Singapore Changi Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Chek Lap Kok International Airport",
+     "departure_time": "2026-12-22T07:15:00",
+     "arrival_time": "2026-12-22T11:15:00",
+     "duration": 240,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "138",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Hong Kong International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Chek Lap Kok International Airport",
+     "arrival_airport": "Kuala Lumpur International Airport",
+     "departure_time": "2027-01-02T18:35:00",
+     "arrival_time": "2027-01-02T22:40:00",
+     "duration": 245,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "137",
+     "departure_airport_name": "Hong Kong International Airport",
+     "arrival_airport_name": "Kuala Lumpur International Airport",
+     "aircraft": "Airbus A320",
+     "legroom": "28 inches"
+    },
+    {
+     "departure_airport": "Kuala Lumpur International Airport",
+     "arrival_airport": "Singapore Changi International Airport",
+     "departure_time": "2027-01-03T06:05:00",
+     "arrival_time": "2027-01-03T07:15:00",
+     "duration": 70,
+     "airline": "AirAsia",
+     "airline_code": "AK",
+     "flight_number": "701",
+     "departure_airport_name": "Kuala Lumpur International Airport",
+     "arrival_airport_name": "Singapore Changi Airport",
+     "aircraft": "Airbus A321neo",
+     "legroom": "28 inches",
+     "amenities": {
+      "power": true
+     }
+    }
+   ],
+   "primary_airline_name": "AirAsia",
+   "self_transfer": false,
+   "mixed_cabin": false,
+   "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNTSU4SGTIwMjYtMTItMjFUMjE6MzA6MDArMDg6MDAaA0tVTCIZMjAyNi0xMi0yMVQyMjozNTowMCswODowMCoCQUsyAzcyMDoCQUtCAzcyMEgBUgMzMjAKWQoDS1VMEhkyMDI2LTEyLTIyVDA3OjE1OjAwKzA4OjAwGgNIS0ciGTIwMjYtMTItMjJUMTE6MTU6MDArMDg6MDAqAkFLMgMxMzg6AkFLQgMxMzhIAVIDMzJBEgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\"]",
+   "primary_airline": "AK",
+   "layovers": [
+    {
+     "airport": "KUL",
+     "duration": 520,
+     "overnight": true
+    }
+   ],
+   "return_flight": {
+    "primary_airline_name": "AirAsia",
+    "self_transfer": false,
+    "mixed_cabin": false,
+    "booking_token": "[\"CAISA1NHRBoECODOBSLOAQq2AQpZCgNIS0cSGTIwMjctMDEtMDJUMTg6MzU6MDArMDg6MDAaA0tVTCIZMjAyNy0wMS0wMlQyMjo0MDowMCswODowMCoCQUsyAzEzNzoCQUtCAzEzN0gBUgMzMjAKWQoDS1VMEhkyMDI3LTAxLTAzVDA2OjA1OjAwKzA4OjAwGgNTSU4iGTIwMjctMDEtMDNUMDc6MTU6MDArMDg6MDAqAkFLMgM3MDE6AkFLQgM3MDFIAVIDMzJREgQIAxABGAEoADIJCgdBaXJBc2lhKgZDaHJvbWU\\u003d\",[\"ClkKA1NJThIZMjAyNi0xMi0yMVQyMTozMDowMCswODowMBoDS1VMIhkyMDI2LTEyLTIxVDIyOjM1OjAwKzA4OjAwKgJBSzIDNzIwOgJBS0IDNzIwSAFSAzMyMApZCgNLVUwSGTIwMjYtMTItMjJUMDc6MTU6MDArMDg6MDAaA0hLRyIZMjAyNi0xMi0yMlQxMToxNTowMCswODowMCoCQUsyAzEzODoCQUtCAzEzOEgBUgMzMkE\\u003d\"]]",
+    "primary_airline": "AK",
+    "layovers": [
+     {
+      "airport": "KUL",
+      "duration": 445,
+      "overnight": true
+     }
+    ]
+   }
+  }
+ ],
+ "count": 25,
+ "trip_type": "ROUND_TRIP"
+}

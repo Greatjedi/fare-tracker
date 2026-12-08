@@ -1,0 +1,30 @@
+{
+  "chart": {
+    "points": [
+      {
+        "departure": "2027-01-10",
+        "return": "2027-01-22",
+        "price": 388.4,
+        "usdPrice": 300
+      },
+      {
+        "departure": "2027-01-11",
+        "return": "2027-01-23",
+        "price": 391.1,
+        "usdPrice": 302
+      },
+      {
+        "departure": "2027-01-12",
+        "return": "2027-01-24",
+        "price": 362.9,
+        "usdPrice": 281
+      },
+      {
+        "departure": "2027-01-13",
+        "return": "2027-01-25",
+        "price": 477.0,
+        "usdPrice": 369
+      }
+    ]
+  }
+}

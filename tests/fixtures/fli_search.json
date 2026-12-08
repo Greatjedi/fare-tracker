@@ -1,0 +1,31 @@
+{
+  "flights": [
+    {
+      "price": 1250,
+      "currency": "SGD",
+      "legs": [
+        {"airline_code": "CX", "flight_number": "CX773",
+         "departure_time": "2027-01-13T13:40:00+08:00",
+         "arrival_time": "2027-01-13T15:28:00+08:00"}
+      ]
+    },
+    {
+      "price": 1180,
+      "currency": "SGD",
+      "legs": [
+        {"airline_code": "SQ", "flight_number": "SQ829",
+         "departure_time": "2027-01-13T12:05:00+08:00",
+         "arrival_time": "2027-01-13T14:00:00+08:00"}
+      ]
+    },
+    {
+      "price": null,
+      "currency": "SGD",
+      "legs": [
+        {"airline_code": "MU", "flight_number": "MU543",
+         "departure_time": "2027-01-13T08:05:00+08:00",
+         "arrival_time": "2027-01-13T10:10:00+08:00"}
+      ]
+    }
+  ]
+}

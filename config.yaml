@@ -1,0 +1,252 @@
+# flight-tracker configuration.
+# No carrier code appears in Python except as values read from here.
+# LCC bag fees are placeholders until verified on the airline's own page;
+# the `verified` flag is surfaced in the UI so a stale fee is never
+# silently presented as fact.
+
+origin: SIN
+origin_name: Singapore
+
+# Two destination forms are accepted:
+#   rich:  HKG: {name: ..., airports: [...], photo/thumb/photo_alt/photo_credit}
+#   plain: HKG: [HKG]   (display name = code, no photo)
+# photo/thumb are paths under frontend/.
+destinations:
+  HKG:
+    name: Hong Kong
+    airports: [HKG]
+    photo: photos/hkg.jpg
+    thumb: photos/hkg-s.jpg
+    photo_alt: Victoria Harbour, Hong Kong, at night
+    photo_credit: "Benh LIEU SONG, CC BY-SA 4.0"
+  PVG:
+    name: Shanghai
+    airports: [PVG, SHA]
+    photo: photos/sha.jpg
+    thumb: photos/sha-s.jpg
+    photo_alt: Pudong skyline from the Bund, Shanghai, at night
+    photo_credit: "Daniel Case, CC BY-SA 3.0"
+  TYO:
+    name: Tokyo
+    airports: [NRT, HND]
+    photo: photos/tyo.jpg
+    thumb: photos/tyo-s.jpg
+    photo_alt: Neon signs in Shinjuku, Tokyo, at blue hour
+    photo_credit: "Basile Morin, CC BY-SA 4.0"
+
+primary_carrier: CX
+tracked_carriers: [CX, SQ, JL, NH, MU, HO, MH, CZ, HU, PR, KE]
+lcc_reference_carriers: [TR, ZG, "9C"]
+
+# Per-route rival carriers (route -> cabin -> codes). An entry replaces
+# lcc_reference_carriers for that route/cabin pair; [] means primary only.
+rivals:
+  HKG: {ECONOMY: [TR], BUSINESS: []}
+  PVG: {ECONOMY: [TR, "9C"], BUSINESS: []}
+  TYO: {ECONOMY: [TR, ZG], BUSINESS: [ZG]}
+
+# Per-route full-service carriers to price (route -> codes). Replaces
+# primary_carrier as the full-service search set; a route with no entry
+# falls back to [primary_carrier].
+full_service:
+  HKG: [CX, SQ]
+  PVG: [SQ, MU, HO, CX]
+  TYO: [SQ, JL, NH, CX]
+
+carriers:
+  - code: CX
+    name: Cathay Pacific
+    is_full_service: true
+    baggage:
+      cabin_kg: 7
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: true
+      meal_included: true
+      verified: true
+  - code: SQ
+    name: Singapore Airlines
+    is_full_service: true
+    baggage:
+      cabin_kg: 10
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: JL
+    name: Japan Airlines
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: NH
+    name: All Nippon Airways
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: MU
+    name: China Eastern
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: HO
+    name: Juneyao Airlines
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: MH
+    name: Malaysia Airlines
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: CZ
+    name: China Southern
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: HU
+    name: Hainan Airlines
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: PR
+    name: Philippine Airlines
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: KE
+    name: Korean Air
+    is_full_service: true
+    baggage:
+      cabin_kg: 8
+      checked_included: 1
+      checked_kg: 23
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
+  - code: TR
+    name: Scoot
+    is_full_service: false
+    baggage:
+      cabin_kg: 10
+      checked_included: 0
+      checked_kg: 0
+      extra_bag_fee_sgd_per_leg: 40   # VERIFY before trusting
+      seat_selection_included: false
+      meal_included: false
+      verified: false
+  - code: ZG
+    name: ZIPAIR Tokyo
+    is_full_service: false
+    baggage:
+      cabin_kg: 10
+      checked_included: 0
+      checked_kg: 0
+      extra_bag_fee_sgd_per_leg: 40   # VERIFY before trusting
+      seat_selection_included: false
+      meal_included: false
+      verified: false
+  - code: "9C"
+    name: Spring Airlines
+    is_full_service: false
+    baggage:
+      cabin_kg: 7
+      checked_included: 0
+      checked_kg: 0
+      extra_bag_fee_sgd_per_leg: 30   # VERIFY before trusting
+      seat_selection_included: false
+      meal_included: false
+      verified: false
+
+baggage_profile:
+  checked_bags: 1
+  checked_bag_kg: 20
+  legs: 2
+
+thresholds:
+  HKG:
+    ECONOMY:  {target_price_sgd: 400, min_drop_sgd: 15}
+    BUSINESS: {target_price_sgd: 2200, min_drop_sgd: 50}
+  PVG:
+    ECONOMY:  {target_price_sgd: 450, min_drop_sgd: 15}
+    BUSINESS: {target_price_sgd: 3200, min_drop_sgd: 50}
+  TYO:
+    ECONOMY:  {target_price_sgd: 750, min_drop_sgd: 15}
+    BUSINESS: {target_price_sgd: 3000, min_drop_sgd: 50}
+
+# Per-route strategy prose for the dashboard panel.
+# Placeholders until verified — Build B surfaces these via GET /api/dashboard.
+strategy:
+  HKG: >-
+    Cathay flies this route nonstop with 20kg checked included. The budget
+    floor (Scoot) only undercuts it once a checked bag is added, so read the
+    effective price column, not the bare fare.
+  PVG: >-
+    Cathay routes SIN-PVG via Hong Kong. Mainland carriers price the
+    full-service floor here; check what baggage each fare includes before
+    assuming the cheaper headline wins.
+  TYO: >-
+    Cathay flies nonstop to NRT/HND. ZIPAIR is the budget reference and charges
+    separately for checked bags and seat selection.
+
+# Fare brands shown in the dashboard panel. Baggage and lounge details are a
+# config-declared summary, not a live feed: verify against the airline page
+# before relying on them for a booking.
+fare_brands:
+  - name: Economy Light
+    detail: 1 x 23kg checked bag plus 7kg cabin; changes carry a fee.
+  - name: Economy Essential / Flex
+    detail: 2 x 23kg checked bags, free standard seat selection, lower or free changes.
+  - name: Business Light / Essential
+    detail: 2 x 32kg checked bags, lounge access at HKG, lie-flat seat.

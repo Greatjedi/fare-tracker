@@ -1,0 +1,23 @@
+services:
+  fare-tracker:
+    build: .
+    restart: unless-stopped
+    environment:
+      FLIGHT_PROVIDER: auto         # Skiplagged first, Google Flights fallback
+      POLL_CRON: "0 9 * * *"        # one polite daily check
+      TIMEZONE: Asia/Singapore      # cron runs in this zone
+      FLI_CALL_SPACING_SECONDS: "8" # seconds between Google Flights calls
+      SITE_URL: ""                  # set to your public https origin for
+                                    # link-preview tags; empty = stripped
+    # Secrets (ntfy/Telegram/SerpApi) live in .env — never in this file.
+    env_file:
+      - path: .env
+        required: false
+    # Publish on host LOOPBACK only. Without this the container is unreachable
+    # from the host: a 127.0.0.1 bind inside the container is that container's
+    # own loopback, not the host's.
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data            # fares.db survives container rebuilds
+      - ./config.yaml:/app/config.yaml:ro

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fares from Singapore · Details</title>
+  <meta name="description" content="Cheapest full-service flights from Singapore to Hong Kong, Shanghai and Tokyo, compared with budget airlines plus a bag. Checked daily.">
+  <link rel="canonical" href="{{SITE_URL}}/details.html">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0e11">
+  <link rel="icon" href="/brand/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fares">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fares from Singapore">
+  <meta property="og:title" content="Fares from Singapore · Details">
+  <meta property="og:description" content="Cheapest full-service flights from Singapore to Hong Kong, Shanghai and Tokyo, compared with budget airlines plus a bag. Checked daily.">
+  <meta property="og:url" content="{{SITE_URL}}/details.html">
+  <meta property="og:image" content="{{SITE_URL}}/brand/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hong Kong skyline at night with the Fares from Singapore logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fares from Singapore · Details">
+  <meta name="twitter:description" content="Cheapest full-service flights from Singapore to Hong Kong, Shanghai and Tokyo, compared with budget airlines plus a bag. Checked daily.">
+  <meta name="twitter:image" content="{{SITE_URL}}/brand/og.jpg">
+  <!-- CDN sources (kept for reference; served from vendor/ so the page renders offline):
+       https://cdn.tailwindcss.com/3.4.17
+       https://cdn.jsdelivr.net/npm/chart.js@4.4.1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="vendor/tailwindcss.js"></script>
+  <script src="vendor/chart.umd.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+  <!-- Top Header Banner -->
+  <header class="cx-gradient text-white border-b border-teal-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20 mt-0.5">
+            <svg class="w-6 h-6 text-teal-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider bg-teal-900/60 text-teal-100 rounded-full border border-teal-400/30">Origin: Singapore (SIN)</span>
+              <span id="syncPill" class="px-2.5 py-0.5 text-xs font-semibold rounded-full border flex items-center gap-1.5 bg-emerald-500/20 text-emerald-100 border-emerald-400/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Synced —
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1.5">Cathay Pacific &amp; Full-Service Airfare Intelligence</h1>
+            <p class="text-xs sm:text-sm text-teal-100 mt-0.5">10–14 Day Round-Trip Fare Benchmark • Economy vs. Business Class • Prices in SGD (S$)</p>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-2 bg-teal-950/40 p-1.5 rounded-xl border border-white/15 self-start lg:self-center">
+          <button id="cabinBtnEconomy" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cabin-active">Economy Class</button>
+          <button id="cabinBtnBusiness" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">Business Class</button>
+          <button id="cabinBtnCompare" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">Economy vs. Business Ratio</button>
+          <button id="refreshBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-teal-950 hover:bg-teal-50 shadow-sm transition" disabled>
+            <span id="refreshLabel">Refresh Now</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation / Destination Filter Bar -->
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-white/15">
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Destination selection">
+          <button id="destTabAll" type="button" data-dest="ALL" class="dest-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-teal-950 shadow-sm transition">All 3 Destinations</button>
+          <button id="destTabHKG" type="button" data-dest="HKG" class="dest-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">Hong Kong (HKG)</button>
+          <button id="destTabPVG" type="button" data-dest="PVG" class="dest-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">Shanghai (PVG / SHA)</button>
+          <button id="destTabTYO" type="button" data-dest="TYO" class="dest-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">Tokyo (NRT / HND)</button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-teal-100">
+          <span>Month Window:</span>
+          <select id="monthSelect" aria-label="Filter by month" class="bg-teal-950/70 text-white border border-teal-400/30 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-300">
+            <option value="ALL">Full Horizon</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+    <!-- Poll status banner (PARTIAL / FAILED) -->
+    <section id="pollBanner" class="hidden rounded-xl border px-4 py-3 text-sm font-semibold" role="status"></section>
+
+    <!-- Live Monitor Alert Feed & Recent Price Deltas -->
+    <section aria-label="Live monitor alert log" class="bg-white rounded-2xl border border-teal-200/90 p-4 sm:p-5 card-shadow">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Recent Monitor Alerts &amp; Tracked Fare Movements</h2>
+            <p class="text-xs text-slate-600">Tracked fare deltas across Singapore (SIN) → HKG, PVG/SHA, and NRT/HND</p>
+          </div>
+        </div>
+        <span id="alertStripMeta" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 self-start sm:self-center">Monitor Active</span>
+      </div>
+      <div id="alertStrip" class="grid grid-cols-1 md:grid-cols-4 gap-3 mt-3 text-xs">
+        <p class="text-slate-500 col-span-full">Loading recent alerts…</p>
+      </div>
+    </section>
+
+    <!-- KPI Summary Row (populated by app.js) -->
+    <section aria-label="Key fare metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpiGrid"></section>
+
+    <!-- Primary Charts Section (J4 fills trendCard + carrierChartCard) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 card-shadow">
+        <div id="trendCard"></div>
+      </div>
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 card-shadow">
+        <div id="carrierChartCard"></div>
+      </div>
+    </section>
+
+    <!-- Thresholds & Strategy (J5 fills thresholdPanel + strategyPanel) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 card-shadow">
+        <div id="thresholdPanel"></div>
+      </div>
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 card-shadow">
+        <div id="strategyPanel"></div>
+      </div>
+    </section>
+
+    <!-- Carrier Table (J5 fills carrierTable) -->
+    <section aria-label="Carrier comparison" class="bg-white rounded-2xl border border-slate-200/80 p-5 card-shadow">
+      <div id="carrierTable"></div>
+    </section>
+
+  </main>
+
+  <script src="charts.js"></script>
+  <script src="panels.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

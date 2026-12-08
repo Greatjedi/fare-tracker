@@ -1,0 +1,21 @@
+data/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.bak*
+*.tgz
+STATE.md
+frontend/reference/
+docs/**
+!docs/
+!docs/screenshot.png
+.impeccable/
+node_modules/
+.selftest-data/
+# Machine-specific deployment files (this box only)
+flight-tracker.service
+scripts/livecheck.sh

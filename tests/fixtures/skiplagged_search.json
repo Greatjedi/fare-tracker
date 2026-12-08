@@ -1,0 +1,104 @@
+{
+  "flights": [
+    {
+      "type": "FlightCard",
+      "id": "SIN-HKG-2026-12-16-2026-12-28-trip=TR892-CX495,CX938-TR121",
+      "airlines": "Tiger Airways, Cathay Pacific",
+      "departure": {
+        "airport": "SIN",
+        "dateTime": "2026-12-16T06:10:00+08:00"
+      },
+      "arrival": {
+        "airport": "HKG",
+        "dateTime": "2026-12-16T15:25:00+08:00"
+      },
+      "duration": "9h 15m",
+      "layovers": 1,
+      "price": {
+        "amount": 769.02,
+        "currency": "SGD",
+        "usdAmount": 596
+      },
+      "deepLink": "https://skiplagged.com/flights/SIN/HKG/2026-12-16/2026-12-28?utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp#trip=TR892-CX495,CX938-TR121",
+      "attributes": [
+        "virtual-interline",
+        "one-stop"
+      ]
+    },
+    {
+      "type": "FlightCard",
+      "id": "SIN-HKG-2026-12-16-2026-12-28-trip=SL105-CX752,CX938-TR121",
+      "airlines": "Thai Lion Air, Cathay Pacific",
+      "departure": {
+        "airport": "SIN",
+        "dateTime": "2026-12-16T21:40:00+08:00"
+      },
+      "arrival": {
+        "airport": "HKG",
+        "dateTime": "2026-12-17T11:15:00+08:00"
+      },
+      "duration": "13h 35m",
+      "layovers": 1,
+      "price": {
+        "amount": 838.7,
+        "currency": "SGD",
+        "usdAmount": 650
+      },
+      "deepLink": "https://skiplagged.com/flights/SIN/HKG/2026-12-16/2026-12-28?utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp#trip=SL105-CX752,CX938-TR121",
+      "attributes": [
+        "virtual-interline",
+        "one-stop"
+      ]
+    },
+    {
+      "type": "FlightCard",
+      "id": "SIN-HKG-2026-12-16-2026-12-28-trip=CX734,CX938-TR121",
+      "airlines": "Cathay Pacific",
+      "departure": {
+        "airport": "SIN",
+        "dateTime": "2026-12-16T16:45:00+08:00"
+      },
+      "arrival": {
+        "airport": "HKG",
+        "dateTime": "2026-12-16T20:40:00+08:00"
+      },
+      "duration": "3h 55m",
+      "layovers": 0,
+      "price": {
+        "amount": 899.34,
+        "currency": "SGD",
+        "usdAmount": 697
+      },
+      "deepLink": "https://skiplagged.com/flights/SIN/HKG/2026-12-16/2026-12-28?utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp#trip=CX734,CX938-TR121",
+      "attributes": [
+        "standard",
+        "nonstop"
+      ]
+    },
+    {
+      "type": "FlightCard",
+      "id": "SIN-HKG-2026-12-16-2026-12-28-trip=CX716,CX938-TR121",
+      "airlines": "Cathay Pacific",
+      "departure": {
+        "airport": "SIN",
+        "dateTime": "2026-12-16T18:00:00+08:00"
+      },
+      "arrival": {
+        "airport": "HKG",
+        "dateTime": "2026-12-16T22:00:00+08:00"
+      },
+      "duration": "4h 0m",
+      "layovers": 0,
+      "price": {
+        "amount": 899.34,
+        "currency": "SGD",
+        "usdAmount": 697
+      },
+      "deepLink": "https://skiplagged.com/flights/SIN/HKG/2026-12-16/2026-12-28?utm_source=mcp&utm_medium=ai&utm_campaign=skiplagged_mcp#trip=CX716,CX938-TR121",
+      "attributes": [
+        "standard",
+        "nonstop"
+      ]
+    }
+  ]
+}

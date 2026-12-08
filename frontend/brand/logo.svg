@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Fares from Singapore">
+  <!-- Fares logo: a contrail taking off from the origin dot. -->
+  <defs>
+    <path id="plane" d="M50 4 C54.5 4 57 9.5 57 16 L57 37 L94 57 L94 66 L57 55.5 L57 79 L67 87 L67 94 L50 89.5 L33 94 L33 87 L43 79 L43 55.5 L6 66 L6 57 L43 37 L43 16 C43 9.5 45.5 4 50 4 Z"/>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#1f232b"/>
+  <path d="M118 386 C 190 386, 246 300, 300 226" fill="none" stroke="#f2f0eb" stroke-width="26" stroke-linecap="round" opacity=".9"/>
+  <circle cx="118" cy="386" r="32" fill="#41c493"/>
+  <circle cx="118" cy="386" r="12" fill="#1f232b"/>
+  <use href="#plane" fill="#f2f0eb" transform="translate(268 92) rotate(38 80 80) scale(1.6)"/>
+</svg>

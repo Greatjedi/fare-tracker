@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fares from Singapore</title>
+<meta name="description" content="Cheapest full-service flights from Singapore to Hong Kong, Shanghai and Tokyo, compared with budget airlines plus a bag. Checked daily.">
+<link rel="canonical" href="{{SITE_URL}}/">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="/brand/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fares">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fares from Singapore">
+<meta property="og:title" content="Fares from Singapore">
+<meta property="og:description" content="Cheapest full-service flights from Singapore to Hong Kong, Shanghai and Tokyo, compared with budget airlines plus a bag. Checked daily.">
+<meta property="og:url" content="{{SITE_URL}}/">
+<meta property="og:image" content="{{SITE_URL}}/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hong Kong skyline at night with the Fares from Singapore logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fares from Singapore">
+<meta name="twitter:description" content="Cheapest full-service flights from Singapore to Hong Kong, Shanghai and Tokyo, compared with budget airlines plus a bag. Checked daily.">
+<meta name="twitter:image" content="{{SITE_URL}}/brand/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: one full-screen city banner per destination (photo above, solid plate below),
+   stacked with position:sticky so each slides over the last; a summary section closes the stack. */
+:root{
+  --night:#0d0e11; --plate:#131418; --raise:#1b1d22;
+  --ink:#f2f0eb; --mute:#a9a69f; --faint:#8a867f; --line:rgba(242,240,235,.12);
+  --go:#41c493; --go-soft:rgba(65,196,147,.14);
+  --f:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--night);color:var(--ink);font:400 16px/1.5 var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#stack{display:contents}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);z-index:30;background:var(--night)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--go);outline-offset:3px;border-radius:6px}
+
+/* top bar */
+.bar{position:fixed;top:var(--sat);left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:12px var(--gr) 28px var(--gl);background:linear-gradient(180deg,rgba(13,14,17,.72),rgba(13,14,17,0));pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{min-width:0;flex:1 1 auto;font-weight:700;font-size:15px;letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#stamp{display:block;font-weight:500;font-size:12px;color:#d9d6cf}
+.seg{position:relative;display:flex;padding:3px;border-radius:999px;background:rgba(13,14,17,.62);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.seg button{all:unset;position:relative;z-index:1;cursor:pointer;padding:0 14px;min-height:36px;line-height:36px;font-weight:600;font-size:14px;color:var(--mute);border-radius:999px;transition:color .3s}
+.seg button[aria-pressed="true"]{color:#0d0e11}
+.seg button:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.knob{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--ink);transition:transform .45s var(--ease),width .45s var(--ease)}
+
+/* progress dots */
+.dots{position:fixed;right:calc(var(--gr) - 6px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:10px}
+.dots a{display:block;width:8px;height:8px;border-radius:50%;background:rgba(242,240,235,.35);transition:background .3s,transform .3s var(--ease)}
+.dots a[aria-current="true"]{background:var(--ink);transform:scale(1.35)}
+
+/* city banners */
+.city{position:sticky;top:var(--sat);height:calc(100svh - var(--sat) - var(--sab));min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  background:var(--plate);overflow:hidden;box-shadow:0 -18px 40px rgba(0,0,0,.45)}
+.photo{position:relative;overflow:hidden;background:#000}
+.photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(var(--zoom,1));will-change:transform}
+.photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,rgba(19,20,24,0),var(--plate))}
+/* Fallback banner for destinations without a photo: plate colours with the
+   IATA code set very large, low-contrast. No image, no broken icon, no credit. */
+.photo.no-photo{background:linear-gradient(180deg,var(--raise) 0%,var(--plate) 78%)}
+.photo-code{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:clamp(96px,26vw,240px);line-height:1;letter-spacing:-.05em;
+  color:rgba(242,240,235,.07);user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){.photo-code{transform:none}}
+.credit{position:absolute;right:var(--gr);bottom:10px;z-index:1;font-size:12px;color:#d6d3cc;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.shade{position:absolute;inset:0;z-index:3;background:#000;opacity:var(--cover,0);pointer-events:none}
+.plate{position:relative;z-index:2;padding:4px var(--gr) calc(28px + var(--sab)) var(--gl);max-width:760px;width:100%;
+  transform:translateY(var(--lift,0px))}
+.eyebrow{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.chip{font-size:12px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.city.go .chip{background:var(--go-soft);border-color:transparent;color:var(--go)}
+.city h2{margin:10px 0 8px;font-weight:800;font-size:clamp(44px,11vw,84px);line-height:.95;letter-spacing:-.035em;text-wrap:balance}
+.city.go h2 em{font-style:normal;color:var(--go)}
+.lede{margin:0;font-size:17px;line-height:1.5;color:#dedbd4;max-width:46ch}
+.lede b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:end;margin-top:18px}
+.price{font-weight:800;font-size:clamp(36px,8vw,52px);line-height:1;letter-spacing:-.02em}
+.city.go .price{color:var(--go)}
+.price small{display:block;margin-top:6px;font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0}
+.gwrap{min-width:0;padding-bottom:4px}
+.gauge{position:relative;height:8px;border-radius:4px;background:var(--raise);margin:12px 0 8px}
+.gauge .tg{position:absolute;left:50%;top:-6px;width:2px;height:20px;background:var(--ink)}
+.gauge .dot{position:absolute;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--plate);transform:translateX(-50%);left:50%;transition:left .9s var(--ease)}
+.city.go .gauge .dot{background:var(--go)}
+.gscale{display:flex;justify-content:space-between;font-size:12px;color:var(--faint)}
+.cue{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none;min-height:44px}
+.cue svg{width:16px;height:16px;animation:nudge 2.4s var(--ease) 1.2s 2}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateY(4px)}}
+
+/* summary */
+.summary{position:relative;z-index:10;background:var(--night);padding-block:96px calc(64px + var(--sab));box-shadow:0 -18px 40px rgba(0,0,0,.5)}
+.wrap{max-width:760px;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+.summary h2{margin:0 0 4px;font-weight:800;font-size:clamp(30px,6vw,40px);letter-spacing:-.02em;text-wrap:balance}
+.summary .sub{margin:0 0 18px;color:var(--mute)}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.row:last-of-type{border-bottom:1px solid var(--line)}
+.row img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.thumb-code{display:flex;align-items:center;justify-content:center;width:56px;height:56px;
+  border-radius:10px;background:var(--raise);border:1px solid var(--line);
+  font-weight:800;font-size:14px;letter-spacing:.02em;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.nmwrap{min-width:0}
+.nm{font-weight:700;font-size:18px}
+.carr{font-weight:400;color:var(--mute)}
+.st{margin-left:8px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.row.go .st,.row.go .pr{color:var(--go)}
+.pr{font-weight:800;font-size:21px;flex:none;white-space:nowrap}
+.row .gauge{margin:10px 0 7px}
+.row .gauge .dot{border-color:var(--night)}
+.row.go .gauge .dot{background:var(--go)}
+.leg{font-size:14px;color:var(--mute)}
+.leg b{color:var(--ink);font-weight:600}
+.leg.ahead-go{color:var(--go)}
+.ahead{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--mute)}
+.ahead.go{color:var(--go)}
+.more{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;min-height:44px;border-bottom:1.5px solid var(--ink)}
+.more svg{width:16px;height:16px}
+.fine{margin-top:18px;font-size:13px;color:var(--faint);line-height:1.6;max-width:65ch}
+.fine a{color:var(--mute)}
+
+/* Install hint (summary section, above the footer text) */
+.install{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
+.install[hidden]{display:none}
+.install-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;font-size:14px;
+  background:var(--ink);color:var(--night);transition:opacity .3s}
+.install-btn:hover{opacity:.88}
+.install-btn:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.install-btn svg{width:16px;height:16px}
+.ios-hint{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);line-height:1.5}
+.ios-hint[hidden]{display:none}
+.ios-hint b{color:var(--ink);font-weight:600}
+.ios-close{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;border-radius:12px;color:var(--mute);transition:color .3s}
+.ios-close:hover{color:var(--ink)}
+.ios-close:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.ios-close svg{width:16px;height:16px}
+
+/* Targets: button in the top bar + device-local targets sheet */
+.barmid{display:flex;align-items:center;gap:10px}
+.tbtn{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  cursor:pointer;min-width:44px;min-height:44px;padding:0 15px;border-radius:999px;
+  font-weight:600;font-size:14px;color:var(--ink);
+  background:rgba(13,14,17,.62);border:1px solid var(--line);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color .3s,border-color .3s}
+.tbtn:hover{color:var(--go);border-color:rgba(65,196,147,.45)}
+.tbtn svg{width:16px;height:16px;flex:none}
+.ov{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.ov-back{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .3s var(--ease)}
+.ov.on .ov-back{opacity:1}
+.ov-panel{position:relative;display:flex;flex-direction:column;width:100%;max-width:540px;
+  max-height:86vh;max-height:86svh;margin:0 auto;
+  background:var(--plate);border:1px solid var(--line);border-bottom:none;
+  border-radius:20px 20px 0 0;box-shadow:0 -16px 48px rgba(0,0,0,.55);
+  padding:10px 20px calc(18px + var(--sab));
+  transform:translateY(102%);transition:transform .3s var(--ease)}
+.ov.on .ov-panel{transform:translateY(0)}
+.ov-panel.drag{transition:none}
+.ov-panel:focus{outline:none}
+.ov-handle{flex:none;width:38px;height:4px;border-radius:2px;background:rgba(242,240,235,.28);margin:2px auto 12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ov-head{flex:none}
+.ov-head h2{margin:0;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.ov-note{flex:none;margin:2px 0 10px;font-size:13px;color:var(--mute)}
+.ov-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.tgroup{margin:16px 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.tgroup:first-child{margin-top:2px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tgroup + .trow{border-top:none}
+.trow label{font-weight:600;font-size:15px;cursor:pointer}
+.tin{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--raise);border:1px solid var(--line);transition:border-color .3s}
+.tin:focus-within{border-color:var(--go)}
+.tpfx{font-size:14px;font-weight:600;color:var(--mute)}
+.tin input{width:6ch;min-width:0;padding:0;border:none;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--ink);appearance:textfield;-moz-appearance:textfield}
+.tin input:focus{outline:none}
+.tin input::-webkit-outer-spin-button,.tin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tin input::placeholder{color:var(--faint);font-weight:500}
+.treset{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:600;color:var(--mute);border-radius:10px;transition:color .3s}
+.treset:hover{color:var(--ink)}
+.ov-foot{flex:none;display:flex;justify-content:space-between;gap:10px;padding-top:14px;margin-top:10px;border-top:1px solid var(--line)}
+.ov-foot button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;font-size:14px;transition:opacity .3s,color .3s}
+#t-reset-all{color:var(--mute);border:1px solid var(--line)}
+#t-reset-all:hover{color:var(--ink)}
+#t-done{background:var(--ink);color:var(--night)}
+#t-done:hover{opacity:.88}
+@media (min-width:721px){
+  .ov{align-items:center;padding:24px}
+  .ov-panel{border-radius:20px;border-bottom:1px solid var(--line);max-height:82vh;padding:20px 24px;
+    transform:translateY(14px) scale(.985);opacity:0;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+  .ov.on .ov-panel{transform:none;opacity:1}
+  .ov-handle{display:none}
+}
+
+@media (max-width:520px){
+  .facts{grid-template-columns:1fr}
+  .lede{font-size:16px}
+  .dots{display:none}
+  .bar{gap:8px}
+  .brand{font-size:13px}
+  #stamp{font-size:12px;line-height:1.3;white-space:normal}
+  .barmid{gap:8px}
+  .seg button{padding:0 10px;font-size:13px}
+  .tbtn{padding:0 12px;gap:6px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .photo img{transform:none!important}.plate{transform:none!important}
+}
+/* Reduced motion: the sheet fades instead of sliding (fade-only, per spec). */
+@media (prefers-reduced-motion:reduce){
+  .ov-back{transition:opacity .25s ease!important}
+  .ov-panel{transform:none!important;opacity:0;transition:opacity .25s ease!important}
+  .ov.on .ov-panel{opacity:1}
+}
+/* Narrow phones: the stamp can be long ("Last good check Tue 8 Dec, 10:38"),
+   so the Targets button drops its label and keeps a 44px icon target. */
+@media (max-width:420px){
+  .barmid{flex:none}
+  .tbtn{width:44px;padding:0}
+  .tlab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span id="brand-name">Fares from Singapore</span><span id="stamp">Checking…</span></div>
+  <div class="barmid">
+    <div class="seg" role="group" aria-label="Cabin">
+      <span class="knob" aria-hidden="true"></span>
+      <button type="button" id="cab-eco" aria-pressed="true" data-cabin="eco">Economy</button>
+      <button type="button" id="cab-biz" aria-pressed="false" data-cabin="biz">Business</button>
+    </div>
+    <button type="button" id="tbtn" class="tbtn" aria-haspopup="dialog" aria-label="Targets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
+      <span class="tlab">Targets</span>
+    </button>
+  </div>
+</header>
+<nav class="dots" id="dots" aria-label="Jump to"></nav>
+<main>
+<div id="stack"></div>
+<section class="summary" id="summary" aria-labelledby="sum-h">
+  <div class="wrap">
+    <h2 id="sum-h">All destinations at a glance</h2>
+    <p class="sub" id="sum-sub"></p>
+    <div id="rows"></div>
+    <a class="more" href="details.html">Trends, all airlines, targets and alerts
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="install" id="install-hint" hidden>
+      <button type="button" class="install-btn" id="install-btn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Install app
+      </button>
+      <p class="ios-hint" id="ios-hint" hidden role="note">
+        <span><b>Add to your Home Screen:</b> tap Share, then Add to Home Screen.</span>
+        <button type="button" class="ios-close" id="ios-close" aria-label="Dismiss">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </p>
+    </div>
+    <p class="fine"><span id="fine-trip"></span><br>
+      <span id="fine-photos"></span></p>
+  </div>
+</section>
+</main>
+
+<div class="ov" id="t-ov" hidden>
+  <div class="ov-back" id="t-back"></div>
+  <div class="ov-panel" id="t-panel" role="dialog" aria-modal="true" aria-labelledby="t-title" tabindex="-1">
+    <div class="ov-handle" aria-hidden="true"></div>
+    <div class="ov-head"><h2 id="t-title">Your targets</h2></div>
+    <p class="ov-note">Targets are saved on this device only.</p>
+    <div class="ov-body" id="t-body"></div>
+    <div class="ov-foot">
+      <button type="button" id="t-reset-all">Reset all</button>
+      <button type="button" id="t-done">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Everything about cities (names, airports, photos, credits) and the origin
+// comes from /api/summary — nothing is hard-coded here, so a self-hosted
+// instance with its own cities and photos just works.
+let ORIGIN = "SIN";          // origin code, replaced from the API payload
+let ORIGIN_NAME = "Singapore"; // origin display name, likewise
+const sgd = n => "S$" + n.toLocaleString("en-SG");
+const pos = (p,t) => Math.max(4, Math.min(96, 50 + ((p - t) / t) / 0.2 * 50));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc = s => String(s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtHM  = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Singapore",hour:"2-digit",minute:"2-digit",hour12:false});
+const fmtDay = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Singapore",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false});
+const fmtD   = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short"});
+const fmtOff = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Singapore",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false});
+let cabin = "eco";
+let OFFLINE = false;   // true when /api/summary was served from the SW cache (X-From-Cache: 1)
+let DATA = null;   // working copy: server entries with this visitor's targets applied
+let RAW = null;    // payload exactly as fetched; never mutated
+let retryTimer = null;
+
+// Visitor targets live only in this browser: fares.targets.v1 holds
+// {"ECONOMY":{"HKG":400,...},"BUSINESS":{...}}. Every access is guarded, so
+// with storage blocked the page simply keeps using the server targets.
+const TKEY = "fares.targets.v1";
+function readTargets(){
+  try{
+    const o = JSON.parse(localStorage.getItem(TKEY) || "{}");
+    return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+  }catch(_){ return {}; }
+}
+function writeTargets(o){
+  try{ localStorage.setItem(TKEY, JSON.stringify(o)); }catch(_){}
+}
+// Working copy: visitor target when set, else the server target; verdict
+// recomputed locally with the same rules the server uses.
+function applyTargets(raw){
+  if (!raw || !raw.cabins) return raw;
+  const stored = readTargets();
+  const cabins = {};
+  for (const key of Object.keys(raw.cabins)){
+    cabins[key] = (raw.cabins[key] || []).map(e => {
+      const v = stored[key] ? stored[key][e.route] : undefined;
+      const t = (typeof v === "number" && isFinite(v) && v >= 0) ? v
+        : (e.target != null ? e.target : null);
+      const verdict = e.price == null ? "NO_DATA"
+        : t == null ? "WAIT" : (e.price <= t ? "BOOK" : "WAIT");
+      return {...e, target: t, verdict};
+    });
+  }
+  return {...raw, cabins};
+}
+function refresh(){
+  if (!RAW) return;
+  DATA = applyTargets(RAW);
+  render();
+}
+
+// Sort: priced-vs-target ratio ascending; priced entries with no target next;
+// NO_DATA last.
+function rank(e){
+  if (e.verdict === "NO_DATA" || e.price == null) return 2;
+  if (e.target == null) return 1;
+  return 0;
+}
+function ordered(key){
+  return (DATA.cabins[key] || [])
+    .map(e => ({...e, air: ORIGIN + " → " + (e.airports || e.route)}))
+    .sort((a,b) => {
+      const ra = rank(a), rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      if (ra === 0) return (a.price - a.target) / a.target - (b.price - b.target) / b.target;
+      return 0;
+    });
+}
+function gaugeHtml(p,t){
+  const pct = Math.round(Math.abs(p - t) / t * 100);
+  const dir = p <= t ? "under" : "over";
+  return `<div class="gauge" role="img" aria-label="${pct} percent ${dir} target"><span class="tg"></span><span class="dot" data-left="${pos(p,t)}"></span></div>
+            <div class="gscale"><span>20% under</span><span>target</span><span>20% over</span></div>`;
+}
+function bannerHtml(c,i,n,list){
+  const city = esc(c.city);
+  const cname = c.carrier ? esc(c.carrier.name) : "";
+  const go = c.verdict === "BOOK";
+  let chip, heading, lede, facts = "";
+  if (c.verdict === "NO_DATA" || c.price == null){
+    chip = "NO DATA";
+    heading = `No full-service fare for ${city}.`;
+    lede = c.rival
+      ? `${esc(c.rival.name)} with a bag is ${sgd(c.rival.effective)}. No full-service airline came back in the last check.`
+      : "No fares came back for this route in the last check.";
+  } else {
+    const d = Math.abs(c.price - c.target);
+    chip = go ? "BOOK" : "WAIT";
+    heading = go ? `Book <em>${city}.</em>` : `${city} can wait.`;
+    lede = c.target == null
+      ? `${cname} is ${sgd(c.price)}. No target set.`
+      : `${cname} is <b>${sgd(d)} ${c.price <= c.target ? "under" : "over"}</b> your ${sgd(c.target)} target. ${esc(c.note || "")}`;
+    facts = `<div class="facts">
+          <div class="price">${sgd(c.price)}<small>${cname}, bag included</small></div>
+          ${c.target != null ? `<div class="gwrap">${gaugeHtml(c.price, c.target)}</div>` : ""}
+        </div>`;
+  }
+  let ahead = "";
+  if (c.bestAhead){
+    const b = c.bestAhead;
+    const under = c.target != null && b.price <= c.target;
+    ahead = `<p class="ahead${under ? " go" : ""}">Cheapest in the next 10 months: ${esc(b.name)} ${sgd(b.price)}, ${fmtD.format(new Date(b.departure))} – ${fmtD.format(new Date(b.return))}${under ? " · under your target" : ""}</p>`;
+  }
+  const next = i < n - 1 ? list[i + 1] : null;
+  const photo = c.photo
+    ? `<img src="${esc(c.photo)}" alt="${esc(c.photoAlt || c.city)}" ${i ? 'loading="lazy"' : ""}>${c.photoCredit ? `<span class="credit">Photo: ${esc(c.photoCredit)}</span>` : ""}`
+    : `<div class="photo-code" aria-hidden="true">${esc(c.route)}</div>`;
+  return `
+    <section class="city ${go ? "go" : ""}" id="c-${c.route}" aria-labelledby="h-${c.route}" style="z-index:${i+1}">
+      <div class="photo${c.photo ? "" : " no-photo"}">${photo}</div>
+      <div class="plate">
+        <div class="eyebrow"><span>${i+1} of ${n} · ${esc(c.air)}</span><span class="chip">${chip}</span></div>
+        <h2 id="h-${c.route}">${heading}</h2>
+        <p class="lede">${lede}</p>
+        ${facts}
+        ${ahead}
+        <a class="cue" href="#${next ? "c-" + list[i+1].route : "summary"}">${next ? "Next: " + esc(next.city) : "See the summary"}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <div class="shade" aria-hidden="true"></div>
+    </section>`;
+}
+function rowHtml(c){
+  const city = esc(c.city);
+  const go = c.verdict === "BOOK";
+  const rivalLine = c.rival
+    ? `${esc(c.rival.name)} with a bag: ${sgd(c.rival.effective)}${c.rival.bagFeeVerified ? "" : " (bag fee est.)"}`
+    : "No budget airline on this route";
+  const priced = c.verdict !== "NO_DATA" && c.price != null;
+  const status = c.verdict === "NO_DATA" ? "NO DATA" : c.verdict;
+  const price = priced ? `<span class="pr">${sgd(c.price)}</span>` : "";
+  const gauge = priced && c.target != null
+    ? `<div class="gauge" role="img" aria-label="${Math.round(Math.abs(c.price - c.target) / c.target * 100)} percent ${c.price <= c.target ? "under" : "over"} target"><span class="tg"></span><span class="dot" data-left="${pos(c.price, c.target)}"></span></div>`
+    : "";
+  const leg = priced && c.target != null
+    ? `<b>${sgd(Math.abs(c.price - c.target))} ${c.price <= c.target ? "under" : "over"}</b> your ${sgd(c.target)} target · ${rivalLine}`
+    : priced ? `No target set · ${rivalLine}` : rivalLine;
+  const carrierName = c.carrier ? `<span class="carr"> · ${esc(c.carrier.name)}</span>` : "";
+  const aheadRow = c.bestAhead
+    ? `<div class="leg${c.target != null && c.bestAhead.price <= c.target ? " ahead-go" : ""}">Best ahead: ${sgd(c.bestAhead.price)} on ${fmtD.format(new Date(c.bestAhead.departure))} (${esc(c.bestAhead.name)})</div>`
+    : "";
+  const thumb = c.thumb
+    ? `<img src="${esc(c.thumb)}" alt="" width="56" height="56">`
+    : `<span class="thumb-code" aria-hidden="true">${esc(c.route)}</span>`;
+  return `
+    <div class="row ${go ? "go" : ""}">
+      ${thumb}
+      <div>
+        <div class="top"><span class="nmwrap"><span class="nm">${city}</span>${carrierName}<span class="st">${status}</span></span>${price}</div>
+        ${gauge}
+        <div class="leg">${leg}</div>
+        ${aheadRow}
+      </div>
+    </div>`;
+}
+function setStamp(){
+  const el = document.getElementById("stamp");
+  const d = DATA.checkedAt ? new Date(DATA.checkedAt) : null;
+  if (OFFLINE && d && !isNaN(d)) { el.textContent = "Offline · last check " + fmtOff.format(d); return; }
+  if (!d || isNaN(d)) { el.textContent = DATA.stale ? "Last check unknown" : "Checked —"; return; }
+  el.textContent = DATA.stale ? "Last check " + fmtDay.format(d) : "Checked " + fmtHM.format(d);
+}
+function setFine(){
+  const provMap = p => p === "fli" ? "Google Flights" : p === "skiplagged" ? "Skiplagged" : null;
+  const provs = [];
+  for (const key of ["ECONOMY", "BUSINESS"])
+    for (const e of DATA.cabins[key] || []){
+      const p = provMap(e.provider);
+      if (p && !provs.includes(p)) provs.push(p);
+    }
+  const pname = provs.length ? provs.join(" and ") : (provMap(DATA.provider) || "the fare source");
+  let s = `Prices from ${pname}.`;
+  const t = DATA.trip;
+  if (t && t.departure && t.return){
+    s += ` Round trip ${fmtD.format(new Date(t.departure))} – ${fmtD.format(new Date(t.return))}, one 20 kg bag, SGD.`;
+  }
+  s += " Targets apply to the cheapest full-service fare.";
+  document.getElementById("fine-trip").textContent = s;
+}
+function setCredits(){
+  // Footer credits are built from the entries that actually carry a credit.
+  const seen = [], out = [];
+  for (const key of ["ECONOMY", "BUSINESS"])
+    for (const e of DATA.cabins[key] || []){
+      if (e.photoCredit && !seen.includes(e.photoCredit)){
+        seen.push(e.photoCredit);
+        out.push(`${e.city} by ${e.photoCredit}`);
+      }
+    }
+  const el = document.getElementById("fine-photos");
+  el.textContent = out.length ? "Photos: " + out.join("; ") + "." : "";
+}
+// Origin name drives the brand, the document title and the page copy.
+function applyOrigin(){
+  document.getElementById("brand-name").textContent = "Fares from " + ORIGIN_NAME;
+  document.title = "Fares from " + ORIGIN_NAME;
+}
+function render(){
+  if (!DATA) return;
+  const key = cabin === "eco" ? "ECONOMY" : "BUSINESS";
+  const list = ordered(key), n = list.length;
+  const books = list.filter(c => c.verdict === "BOOK");
+  const waits = list.filter(c => c.verdict === "WAIT").length;
+  const nodata = list.filter(c => c.verdict === "NO_DATA").length;
+  document.getElementById("stack").innerHTML = list.map((c,i) => bannerHtml(c,i,n,list)).join("");
+  document.getElementById("sum-h").textContent = "All " + n + " at a glance";
+  let sub;
+  if (books.length){
+    sub = `Book ${books.length === 1 ? esc(books[0].city) : books.length + " cities"} today.`;
+    if (waits) sub += ` The ${waits === 1 ? "other one" : "others"} can wait.`;
+  } else {
+    sub = "Nothing is under target today. Every city can wait.";
+  }
+  if (nodata) sub += nodata === 1 ? " One city has no full-service fare." : ` ${nodata} cities have no full-service fare.`;
+  document.getElementById("sum-sub").textContent = sub;
+  document.getElementById("rows").innerHTML = list.map(rowHtml).join("");
+  document.getElementById("dots").innerHTML = list.map(c => `<a href="#c-${c.route}" aria-label="${esc(c.city)}"></a>`).join("") + `<a href="#summary" aria-label="Summary"></a>`;
+  document.getElementById("summary").hidden = false;
+  setStamp(); setFine(); setCredits();
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    document.querySelectorAll(".dot[data-left]").forEach(d => d.style.left = d.dataset.left + "%")));
+  onScroll();
+}
+// Single-banner states (loading, fetch error, no data yet) before data
+// arrives: the no-photo fallback banner, since destinations are unknown yet.
+function renderNotice(heading, lede){
+  document.getElementById("stack").innerHTML = `
+    <section class="city" id="c-notice" aria-labelledby="h-notice" style="z-index:1">
+      <div class="photo no-photo"><div class="photo-code" aria-hidden="true">${esc(ORIGIN)}</div></div>
+      <div class="plate">
+        <div class="eyebrow"><span>${esc(ORIGIN)}</span></div>
+        <h2 id="h-notice">${heading}</h2>
+        ${lede ? `<p class="lede">${lede}</p>` : ""}
+      </div>
+      <div class="shade" aria-hidden="true"></div>
+    </section>`;
+  document.getElementById("summary").hidden = true;
+  document.getElementById("dots").innerHTML = "";
+  onScroll();
+}
+async function load(){
+  clearTimeout(retryTimer);
+  try {
+    const res = await fetch("/api/summary");
+    if (res.status === 503){
+      DATA = null;
+      renderNotice("No fares yet.", "The first check runs at 09:00.");
+      retryTimer = setTimeout(load, 60000);
+      return;
+    }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    OFFLINE = res.headers.get("X-From-Cache") === "1";
+    RAW = await res.json();
+    if (RAW.origin) ORIGIN = RAW.origin;
+    if (RAW.originName) { ORIGIN_NAME = RAW.originName; applyOrigin(); }
+    DATA = applyTargets(RAW);
+    render();
+  } catch (err) {
+    DATA = null;
+    renderNotice("Couldn't load fares.", "Retrying in a minute.");
+    retryTimer = setTimeout(load, 60000);
+  }
+}
+
+// Scroll choreography: the incoming banner's photo settles from a slight zoom and its text rises;
+// the banner it covers darkens. Progress is read from layout, so it is correct at rest.
+function onScroll(){
+  const vh = innerHeight, cities = [...document.querySelectorAll(".city")], sum = document.getElementById("summary");
+  const nexts = [...cities.slice(1), sum];
+  let current = 0;
+  cities.forEach((el,i) => {
+    const r = el.getBoundingClientRect();
+    const enter = Math.max(0, Math.min(1, 1 - r.top / vh));
+    if (!reduce){
+      el.style.setProperty("--zoom", (1.08 - 0.08 * enter).toFixed(4));
+      el.querySelector(".plate").style.setProperty("--lift", ((1 - enter) * 28).toFixed(1) + "px");
+    }
+    const nr = nexts[i] ? nexts[i].getBoundingClientRect() : null;
+    const covered = nr ? Math.max(0, Math.min(1, 1 - nr.top / vh)) : 1;
+    el.querySelector(".shade").style.opacity = (covered * 0.6).toFixed(3);
+    if (nr && nr.top < vh * 0.5) current = i + 1;
+  });
+  document.querySelectorAll("#dots a").forEach((a,i) => a.setAttribute("aria-current", i === current ? "true" : "false"));
+}
+let ticking = false;
+addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, {passive:true});
+addEventListener("resize", onScroll);
+
+const seg = document.querySelector(".seg"), knob = seg.querySelector(".knob");
+function moveKnob(){ const b = seg.querySelector('[aria-pressed="true"]'); knob.style.width = b.offsetWidth + "px"; knob.style.transform = `translateX(${b.offsetLeft}px)`; }
+seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.cabin === cabin) return;
+  seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  cabin = b.dataset.cabin; moveKnob(); render(); scrollTo({top:0, behavior: reduce ? "auto" : "smooth"});
+});
+// ---- Targets sheet (device-local; nothing is ever sent to the server) ----
+const tOv = document.getElementById("t-ov"), tPanel = document.getElementById("t-panel"),
+      tBtn = document.getElementById("tbtn"), tBody = document.getElementById("t-body");
+let tOpen = false, tHideTimer = null, tSaveTimer = null;
+
+function serverTarget(cab, route){
+  const list = (RAW && RAW.cabins && RAW.cabins[cab]) || [];
+  const e = list.find(x => x.route === route);
+  return e && e.target != null ? e.target : null;
+}
+function buildSheet(){
+  const stored = readTargets();
+  const eco = RAW && RAW.cabins && RAW.cabins.ECONOMY;
+  const routes = (eco && eco.length)
+    ? eco.map(e => ({route: e.route, city: e.city}))
+    : [];
+  let html = "";
+  for (const [key, label] of [["ECONOMY","Economy"],["BUSINESS","Business"]]){
+    html += `<h3 class="tgroup">${label}</h3>`;
+    for (const r of routes){
+      const id = "target-" + key + "-" + r.route;
+      const sv = serverTarget(key, r.route);
+      const v = stored[key] ? stored[key][r.route] : undefined;
+      const val = typeof v === "number" && isFinite(v) ? String(v)
+        : (sv != null ? String(sv) : "");
+      html += `
+        <div class="trow">
+          <label for="${id}">${esc(r.city)}</label>
+          <span class="tin">
+            <span class="tpfx" aria-hidden="true">S$</span>
+            <input type="number" inputmode="numeric" step="10" min="0" id="${id}"
+              data-cabin="${key}" data-route="${r.route}" value="${esc(val)}"
+              placeholder="${sv != null ? esc(String(sv)) : "—"}">
+          </span>
+          <button type="button" class="treset" data-cabin="${key}" data-route="${r.route}">Reset</button>
+        </div>`;
+    }
+  }
+  tBody.innerHTML = html;
+}
+function openSheet(){
+  if (tOpen) return;
+  tOpen = true;
+  clearTimeout(tHideTimer);
+  buildSheet();
+  document.body.style.overflow = "hidden";
+  tOv.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!tOpen) return;
+    tOv.classList.add("on");
+    tPanel.focus();
+  }));
+}
+function closeSheet(){
+  if (!tOpen) return;
+  tOpen = false;
+  clearTimeout(tSaveTimer);
+  tPanel.classList.remove("drag");
+  tPanel.style.transform = "";
+  tPanel.style.transition = "";
+  tOv.classList.remove("on");
+  tHideTimer = setTimeout(() => {
+    tOv.hidden = true;
+    document.body.style.overflow = "";
+    tBtn.focus();
+  }, 330);
+}
+
+tBtn.addEventListener("click", openSheet);
+document.getElementById("t-back").addEventListener("click", closeSheet);
+document.getElementById("t-done").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => {
+  if (tOpen && e.key === "Escape"){ e.preventDefault(); closeSheet(); }
+});
+// Values save on input, debounced ~300 ms; the page behind updates live.
+tBody.addEventListener("input", e => {
+  const inp = e.target.closest("input"); if (!inp) return;
+  clearTimeout(tSaveTimer);
+  tSaveTimer = setTimeout(() => {
+    const cab = inp.dataset.cabin, route = inp.dataset.route;
+    const stored = readTargets(), o = {...stored};
+    const raw = inp.value.trim();
+    if (raw === ""){
+      if (o[cab]){ delete o[cab][route]; if (!Object.keys(o[cab]).length) delete o[cab]; }
+    } else {
+      const n = Number(raw);
+      if (!isFinite(n) || n < 0) return;
+      o[cab] = {...(o[cab] || {}), [route]: n};
+    }
+    writeTargets(o);
+    refresh();
+  }, 300);
+});
+// Per-row Reset: back to the server target, stored value removed.
+tBody.addEventListener("click", e => {
+  const b = e.target.closest(".treset"); if (!b) return;
+  const cab = b.dataset.cabin, route = b.dataset.route;
+  const stored = readTargets();
+  if (stored[cab]){ delete stored[cab][route]; if (!Object.keys(stored[cab]).length) delete stored[cab]; }
+  writeTargets(stored);
+  const sv = serverTarget(cab, route);
+  const inp = document.getElementById("target-" + cab + "-" + route);
+  if (inp) inp.value = sv != null ? String(sv) : "";
+  refresh();
+});
+document.getElementById("t-reset-all").addEventListener("click", () => {
+  try{ localStorage.removeItem(TKEY); }catch(_){}
+  buildSheet();
+  refresh();
+});
+// Tab is trapped inside the open sheet.
+tPanel.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || !tOpen) return;
+  const f = [...tPanel.querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === tPanel)){
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && document.activeElement === last){
+    e.preventDefault(); first.focus();
+  }
+});
+// Swipe/drag the sheet down to dismiss it (narrow screens only).
+let dY0 = null, dX0 = 0, dDY = 0, dActive = false;
+tPanel.addEventListener("pointerdown", e => {
+  if (!tOpen || innerWidth > 720) return;
+  if (e.target.closest("input,button")) return;
+  if (tBody.scrollTop > 0) return;
+  dY0 = e.clientY; dX0 = e.clientX; dDY = 0; dActive = false;
+});
+tPanel.addEventListener("pointermove", e => {
+  if (dY0 === null) return;
+  const dx = e.clientX - dX0, dy = e.clientY - dY0;
+  if (!dActive){
+    if (dy < 10 || dy <= Math.abs(dx)){
+      if (dy < -10 || Math.abs(dx) > 12) dY0 = null;
+      return;
+    }
+    dActive = true;
+    tPanel.classList.add("drag");
+    try{ tPanel.setPointerCapture(e.pointerId); }catch(_){}
+  }
+  dDY = Math.max(0, dy);
+  tPanel.style.transform = "translateY(" + dDY + "px)";
+});
+function endDrag(){
+  if (dY0 === null) return;
+  const active = dActive, dy = dDY;
+  dY0 = null; dActive = false; dDY = 0;
+  tPanel.classList.remove("drag");
+  tPanel.style.transition = "";
+  if (active && dy > tPanel.offsetHeight * 0.25) closeSheet();
+  else tPanel.style.transform = "";
+}
+tPanel.addEventListener("pointerup", endDrag);
+tPanel.addEventListener("pointercancel", endDrag);
+
+// ---- Install hint ----
+// Chrome/Android: keep beforeinstallprompt and show an Install button.
+// iOS Safari (not standalone): one dismissible "Add to Home Screen" line.
+// Dismissal is remembered in localStorage; everything hides in standalone.
+const IKEY = "fares.installHint.dismissed";
+const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let deferredPrompt = null;
+function hintDismissed(){
+  try{ return localStorage.getItem(IKEY) === "1"; }catch(_){ return false; }
+}
+function hintDismiss(){
+  try{ localStorage.setItem(IKEY, "1"); }catch(_){}
+  document.getElementById("install-hint").hidden = true;
+}
+if (!standalone && !hintDismissed()){
+  addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("install-hint").hidden = false;
+    document.getElementById("install-btn").hidden = false;
+  });
+  document.getElementById("install-btn").addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try{ await deferredPrompt.userChoice; }catch(_){}
+    deferredPrompt = null;
+    hintDismiss();   // hide after the choice, whatever it was
+  });
+  if (isIOS){
+    document.getElementById("install-hint").hidden = false;
+    document.getElementById("ios-hint").hidden = false;
+    document.getElementById("ios-close").addEventListener("click", hintDismiss);
+  }
+}
+
+// Service worker: registered only where supported, after load.
+if ("serviceWorker" in navigator){
+  addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+
+applyOrigin();
+renderNotice("Loading fares…", "");
+load();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(moveKnob);
+</script>
+</body>
+</html>
