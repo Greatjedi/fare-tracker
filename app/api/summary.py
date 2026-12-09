@@ -272,8 +272,7 @@ def _entry(conn: sqlite3.Connection, config: AppConfig,
                  if price_row is None else _week_note(conn, price_row)),
         "low30": low30,
         "provider": price_row["provider"] if price_row is not None else None,
-        "bestAhead": _ahead_or_now(_best_ahead(conn, route, cabin),
-                                   price_row, price),
+        "bestAhead": _public_ahead(_alert_price(conn, route, cabin)),
     }
 
 
@@ -287,6 +286,51 @@ def _ahead_or_now(ahead: dict | None, price_row, price: int | None) -> dict | No
     return {"code": price_row["carrier_code"], "name": price_row["carrier_name"],
             "price": price, "departure": price_row["departure_date"],
             "return": price_row["return_date"]}
+
+
+def _public_ahead(ahead: dict | None) -> dict | None:
+    """The public bestAhead shape: exactly the five display keys (provider and
+    captured_at ride along inside `_alert_price` for the push sender)."""
+    if ahead is None:
+        return None
+    return {k: ahead[k] for k in ("code", "name", "price", "departure",
+                                  "return")}
+
+
+def _alert_price(conn: sqlite3.Connection, route: str,
+                 cabin: str) -> dict | None:
+    """The cheapest-ahead price as one flat record — the single shared source
+    for both the summary `bestAhead` and the push-alert sender (FT-J7 Run B):
+    the same value the page shows (`_ahead_or_now` over the 10-month scan and
+    the near-date fare), never a second copy of the SQL.
+
+    Returns {code, name, price, departure, return, provider, captured_at}
+    where provider/captured_at describe the row that won: the range scan
+    (completed_at, else started_at) when the scan wins, otherwise the
+    near-date snapshot row. None when there is no range scan yet (same rule
+    as `bestAhead`: no scan = say nothing about the 10-month range).
+    """
+    ahead = _best_ahead(conn, route, cabin)
+    if ahead is None:
+        return None
+    run = _fsc_run_for(conn, route, cabin)
+    price_row = (_cheapest_fsc_row(conn, run["id"], route, cabin)
+                 if run is not None else None)
+    price = (int(price_row["price_sgd"]) + int(price_row["bag_addon_sgd"])
+             if price_row is not None else None)
+    winner = _ahead_or_now(ahead, price_row, price)
+    if winner is not ahead and price_row is not None:
+        # the near-date snapshot beat the scan
+        return {**winner, "provider": price_row["provider"],
+                "captured_at": price_row["captured_at"]}
+    row = conn.execute(
+        "SELECT completed_at, started_at FROM range_scans"
+        " WHERE id=(SELECT MAX(scan_id) FROM range_quotes"
+        "   WHERE route=? AND cabin=?)", (route, cabin)).fetchone()
+    captured = None
+    if row is not None:
+        captured = row["completed_at"] or row["started_at"]
+    return {**winner, "provider": "fli", "captured_at": captured}
 
 
 @router.get("/summary")

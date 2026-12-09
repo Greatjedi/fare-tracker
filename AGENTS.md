@@ -131,18 +131,33 @@ JSON with fare data.
 
 ## 10. Set targets
 
-The human sets their own target price and minimum-drop per destination in
-the page (saved server-side; these seeded from `config.yaml` `thresholds:`).
-Server-side targets are what drive alerts.
+The human sets their own target per destination in the page (target button,
+top right). Those are saved in that browser only; `config.yaml`
+`thresholds:` are the server-side defaults everyone starts with, and they
+drive the owner notifications (ntfy/Telegram). Phone alerts use each
+visitor's own targets. The *Price history* button on each destination
+suggests a target.
 
 Verify: `curl -fsS http://127.0.0.1:8000/api/thresholds` shows the rows.
 
 ## 11. Notifications (optional)
 
-For ntfy: set `NTFY_TOPIC_URL` in `.env` (any unique topic string, or a full
-ntfy server URL). For Telegram: set BOTH `TELEGRAM_BOT_TOKEN` and
-`TELEGRAM_CHAT_ID`. Then `docker compose up -d` to apply. Leave empty for
-dashboard-only.
+**Phone alerts (web push)** are on by default (`PUSH_ENABLED=true`) and need
+no keys: the server creates `data/vapid_private.pem` on first start. They
+only work when the page is served over HTTPS (step 12) or opened at
+`http://127.0.0.1:8000` on the same device; on iPhone the page must be added
+to the Home Screen first (iOS 16.4+). The human taps the bell next to a
+target, allows notifications, then taps *Send a test*.
+
+Verify: `curl -fsS http://127.0.0.1:8000/api/push/key` returns
+`{"publicKey": ...}`, and
+`docker compose exec fare-tracker python -m app.cli push-alerts --dry-run`
+prints JSON counts. **Never print or commit `data/vapid_private.pem`.**
+
+**Owner notifications:** for ntfy, set `NTFY_TOPIC_URL` in `.env` (any unique
+topic string, or a full ntfy server URL). For Telegram: set BOTH
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Then `docker compose up -d` to
+apply. Leave empty for dashboard-only.
 
 Verify: trigger a test poll (`docker compose exec fare-tracker python -m app.cli poll --once`) or send a test notification per the human's provider docs.
 
@@ -151,7 +166,12 @@ Verify: trigger a test poll (`docker compose exec fare-tracker python -m app.cli
 Tunnel `http://127.0.0.1:8000` (e.g. Cloudflare Tunnel — no open ports).
 Set `SITE_URL` in `.env` to the public origin, then `docker compose up -d`.
 **Keep the non-GET routes behind auth or local-only**: `PUT /api/thresholds`
-and `POST /api/poll/trigger` change server state.
+and `POST /api/poll/trigger` change server state. The one exception, only if
+the human wants visitors to use phone alerts: exactly
+`POST /api/push/subscribe`, `/api/push/unsubscribe` and `/api/push/test` may
+be public (they carry their own size cap, host allowlist and rate limits).
+Behind a tunnel or proxy, set `TRUST_PROXY_HEADERS=true`. Ask the human
+before opening them.
 
 Verify: `curl -fsS https://<their-domain>/api/health` returns 200 (or auth
 challenges it, if they put auth in front).
@@ -164,6 +184,9 @@ challenges it, if they put auth in front).
 | `port is already allocated` / bind fails | Something else on 127.0.0.1:8000 | Change the host side in `docker-compose.yml` (e.g. `"127.0.0.1:8080:8000"`) and `up -d` |
 | `Permission denied` writing `./data` | Host `data/` owned by another uid (container runs as uid 1000) | `chown -R 1000:1000 data/` on the host, then `docker compose restart fare-tracker` |
 | Healthcheck `starting` forever | Container still booting (<15 s) or crash-loop | `docker compose logs fare-tracker --tail 50` |
+| Bell shows "Notifications are blocked" | The human pressed Block earlier | Site settings in the browser → Notifications → Allow, then reload |
+| No alerts on iPhone | Page opened in a Safari tab | Share → Add to Home Screen, open from there, tap the bell again |
+| Android phone (Termux): `pip install` fails with "Failed to determine Android API level" | maturin needs the API level | `export ANDROID_API_LEVEL=$(getprop ro.build.version.sdk)` and re-run — full phone recipe in README |
 | Fares look wrong (round trips priced as one-way) | Known `fli` quirk on long-haul | Cross-check on the airline site before trusting |
 
 ## Rules

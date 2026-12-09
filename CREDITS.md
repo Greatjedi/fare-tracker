@@ -24,6 +24,9 @@ the same licences.
 
 - **[fli](https://github.com/punitarani/fli)** (`flights` on PyPI) — the
   open-source Python library that reads Google Flights. MIT licence.
+- **[py-web-push](https://github.com/michael-lazar/pywebpush)**
+  (`pywebpush` + `py-vapid` on PyPI) — the Web Push (RFC 8030/8291) client
+  used for phone alerts. MPL-2.0.
 - Logo — the project's own.
 
 ## Everything else

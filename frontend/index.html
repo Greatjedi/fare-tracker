@@ -37,7 +37,7 @@
 :root{
   --night:#0d0e11; --plate:#131418; --raise:#1b1d22;
   --ink:#f2f0eb; --mute:#a9a69f; --faint:#8a867f; --line:rgba(242,240,235,.12);
-  --go:#41c493; --go-soft:rgba(65,196,147,.14);
+  --go:#41c493; --go-soft:rgba(65,196,147,.14); --warn:#e3a15a;
   --f:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
@@ -184,7 +184,7 @@ button{font:inherit;color:inherit}
 .ov-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .tgroup{margin:16px 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .tgroup:first-child{margin-top:2px}
-.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .tgroup + .trow{border-top:none}
 .trow label{font-weight:600;font-size:15px;cursor:pointer}
 .tin{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--raise);border:1px solid var(--line);transition:border-color .3s}
@@ -212,6 +212,69 @@ button{font:inherit;color:inherit}
   .ov.on .ov-panel{transform:none;opacity:1}
   .ov-handle{display:none}
 }
+
+/* Price history buttons (banner + summary rows) */
+.hbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  min-height:44px;padding:0 15px;margin-top:16px;border-radius:999px;border:1px solid var(--line);
+  font-weight:600;font-size:13px;color:var(--mute);transition:color .3s,border-color .3s}
+.hbtn:hover{color:var(--ink);border-color:rgba(242,240,235,.3)}
+.hbtn:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.hlink{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;
+  min-height:44px;padding:0;font-size:14px;font-weight:600;color:var(--mute);transition:color .3s}
+.hlink:hover{color:var(--ink)}
+.hlink:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+
+/* Price history sheet: same shell as the Targets sheet, chart + alert extras. */
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hhead h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hseg{flex:none;background:var(--raise);backdrop-filter:none;-webkit-backdrop-filter:none}
+.hseg button{min-height:36px;line-height:34px;padding:0 13px;font-size:13px}
+.hseg button[aria-pressed="true"]{background:var(--ink);color:var(--night)}
+.hclose{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;margin-right:-10px;border-radius:12px;color:var(--mute);transition:color .3s}
+.hclose:hover{color:var(--ink)}
+.hclose:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.hclose svg{width:18px;height:18px}
+.hstat{margin:14px 0 0;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.hstatnote{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.5}
+.hchart{position:relative;height:220px;margin-top:14px}
+.hchart canvas{position:absolute;inset:0}
+.hsuggest{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+.hsuggest>span{flex:1 1 200px;font-size:14px;color:var(--mute);line-height:1.5}
+.hsuggest b{color:var(--ink);font-weight:700}
+.huse{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--night);font-weight:700;font-size:13px;transition:opacity .3s}
+.huse:hover{opacity:.88}
+.huse:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.hsparkcap{margin:18px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.hspark{position:relative;height:56px}
+.hspark canvas{position:absolute;inset:0}
+.hnote{margin:18px 0 0;font-size:13px;color:var(--mute)}
+.hstate{min-height:420px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:16px 0}
+.hstate p{margin:0;font-size:15px;color:var(--mute)}
+
+/* Alert switch row + bells (history sheet and Targets sheet). */
+.halert{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+.atxt{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;line-height:1.45}
+.asub{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--mute)}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:rgba(242,240,235,.14);transition:background .3s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:transform .3s var(--ease),background .3s}
+.sw[aria-checked="true"]{background:rgba(65,196,147,.3)}
+.sw[aria-checked="true"]::after{transform:translateX(18px);background:var(--go)}
+.sw:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.sw[aria-disabled="true"]{opacity:.4;cursor:default}
+.aerr{margin:8px 0 0;font-size:13px;color:var(--warn)}
+.bell{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:12px;border:1px solid var(--line);color:var(--mute);
+  transition:color .3s,border-color .3s,background .3s}
+.bell:hover{color:var(--ink)}
+.bell[aria-checked="true"]{color:var(--go);border-color:rgba(65,196,147,.45);background:var(--go-soft)}
+.bell:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.bell svg{width:17px;height:17px}
+.tafoot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.tnote{margin:0;font-size:13px;color:var(--mute)}
+.ttestrow{display:flex;align-items:baseline;gap:10px}
+.tout{font-size:13px;color:var(--mute)}
 
 @media (max-width:520px){
   .facts{grid-template-columns:1fr}
@@ -298,6 +361,24 @@ button{font:inherit;color:inherit}
       <button type="button" id="t-reset-all">Reset all</button>
       <button type="button" id="t-done">Done</button>
     </div>
+  </div>
+</div>
+
+<div class="ov" id="h-ov" hidden>
+  <div class="ov-back" id="h-back"></div>
+  <div class="ov-panel" id="h-panel" role="dialog" aria-modal="true" aria-labelledby="h-title" tabindex="-1">
+    <div class="ov-handle" aria-hidden="true"></div>
+    <div class="ov-head hhead">
+      <h2 id="h-title">Price history</h2>
+      <div class="seg hseg" role="group" aria-label="Cabin">
+        <button type="button" id="h-cab-eco" aria-pressed="true" data-cabin="ECONOMY">Economy</button>
+        <button type="button" id="h-cab-biz" aria-pressed="false" data-cabin="BUSINESS">Business</button>
+      </div>
+      <button type="button" class="hclose" id="h-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="ov-body" id="h-body"></div>
   </div>
 </div>
 
@@ -423,6 +504,7 @@ function bannerHtml(c,i,n,list){
         <h2 id="h-${c.route}">${heading}</h2>
         <p class="lede">${lede}</p>
         ${facts}
+        <button type="button" class="hbtn" data-hist="${esc(c.route)}">Price history</button>
         ${ahead}
         <a class="cue" href="#${next ? "c-" + list[i+1].route : "summary"}">${next ? "Next: " + esc(next.city) : "See the summary"}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -460,6 +542,7 @@ function rowHtml(c){
         ${gauge}
         <div class="leg">${leg}</div>
         ${aheadRow}
+        <button type="button" class="hlink" data-hist="${esc(c.route)}">Price history</button>
       </div>
     </div>`;
 }
@@ -530,6 +613,26 @@ function render(){
   requestAnimationFrame(() => requestAnimationFrame(() =>
     document.querySelectorAll(".dot[data-left]").forEach(d => d.style.left = d.dataset.left + "%")));
   onScroll();
+  // Deep link (#HKG): the banners are sticky and stacked, so an anchor jump
+  // lands in the wrong place; scroll to the banner's slot offset instead.
+  if (deepLink){
+    const dl = deepLink; deepLink = null;
+    scrollToRoute(dl);
+  }
+}
+function scrollToRoute(dl){
+  const el = document.getElementById("c-" + dl);
+  if (!el) return;
+  // Document-coordinate top of the banner's slot: body offset (UA margin)
+  // plus the heights of the banners stacked above it.
+  let top = document.body.getBoundingClientRect().top + window.scrollY;
+  for (const c of document.querySelectorAll(".city")){
+    if (c === el) break;
+    top += c.offsetHeight;
+  }
+  window.scrollTo({top, behavior: reduce ? "auto" : "smooth"});
+  // Drop the hash so a later alert for the same city still fires hashchange.
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
 }
 // Single-banner states (loading, fetch error, no data yet) before data
 // arrives: the no-photo fallback banner, since destinations are unknown yet.
@@ -638,9 +741,20 @@ function buildSheet(){
               placeholder="${sv != null ? esc(String(sv)) : "—"}">
           </span>
           <button type="button" class="treset" data-cabin="${key}" data-route="${r.route}">Reset</button>
+          ${PUSH_MODE !== "hide" ? `<button type="button" class="bell" role="switch" aria-checked="${alertOn(r.route, key) ? "true" : "false"}" data-route="${r.route}" data-cabin="${key}" aria-label="Alerts for ${esc(r.city)}, ${label.toLowerCase()}">${BELL_SVG}</button>` : ""}
         </div>`;
     }
   }
+  if (PUSH_MODE !== "hide"){
+    html += `<div class="tafoot" id="t-alertfoot"${anyAlertOn() ? "" : " hidden"}>
+      <p class="tnote">Alerts come once a day after the 09:00 check.</p>
+      <div class="ttestrow">
+        <button type="button" class="hlink" id="t-test">Send a test</button>
+        <span class="tout" id="t-test-out" role="status"></span>
+      </div>
+    </div>`;
+  }
+  html += `<p class="aerr" id="t-aerr" hidden></p>`;
   tBody.innerHTML = html;
 }
 function openSheet(){
@@ -648,6 +762,7 @@ function openSheet(){
   tOpen = true;
   clearTimeout(tHideTimer);
   buildSheet();
+  checkPush().then(() => { if (PUSH_MODE === "hide") buildSheet(); });
   document.body.style.overflow = "hidden";
   tOv.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -694,6 +809,7 @@ tBody.addEventListener("input", e => {
     }
     writeTargets(o);
     refresh();
+    alertResyncDebounced();
   }, 300);
 });
 // Per-row Reset: back to the server target, stored value removed.
@@ -707,11 +823,13 @@ tBody.addEventListener("click", e => {
   const inp = document.getElementById("target-" + cab + "-" + route);
   if (inp) inp.value = sv != null ? String(sv) : "";
   refresh();
+  alertResyncDebounced();
 });
 document.getElementById("t-reset-all").addEventListener("click", () => {
   try{ localStorage.removeItem(TKEY); }catch(_){}
   buildSheet();
   refresh();
+  alertResyncDebounced();
 });
 // Tab is trapped inside the open sheet.
 tPanel.addEventListener("keydown", e => {
@@ -760,6 +878,626 @@ function endDrag(){
 }
 tPanel.addEventListener("pointerup", endDrag);
 tPanel.addEventListener("pointercancel", endDrag);
+
+// ---- Price history sheet + web push alerts (FT-J7 Run C) ----
+const hOv = document.getElementById("h-ov"), hPanel = document.getElementById("h-panel"),
+      hBack = document.getElementById("h-back"), hBody = document.getElementById("h-body"),
+      hTitle = document.getElementById("h-title");
+let hOpen = false, hHideTimer = null, hRoute = null, hCabin = "ECONOMY", hOpener = null;
+let hReq = 0, hSwBusy = false;
+const histCache = Object.create(null);   // "ROUTE|CABIN" -> payload, per session
+let hChart = null, hSpark = null, chartLibPromise = null;
+
+// Deep link: "#HKG" scrolls the story to that banner once it renders.
+let deepLink = null;
+try{
+  const m = (location.hash || "").match(/^#([A-Za-z]{3})$/);
+  if (m) deepLink = m[1].toUpperCase();
+}catch(_){}
+// An alert tapped while the page is already open only changes the hash:
+// close any open sheet (it locks scrolling), then scroll to the banner.
+window.addEventListener("hashchange", () => {
+  const m = (location.hash || "").match(/^#([A-Za-z]{3})$/);
+  if (!m) return;
+  const dl = m[1].toUpperCase();
+  if (!DATA){ deepLink = dl; return; }
+  const wasOpen = tOpen || hOpen;
+  closeSheet(); closeHistory();
+  setTimeout(() => scrollToRoute(dl), wasOpen ? 360 : 0);
+});
+
+const pdate = s => { const p = String(s).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const fmtDT = new Intl.DateTimeFormat("en-GB", {weekday: "short", day: "numeric", month: "short"});
+const BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+
+function cityName(route){
+  for (const key of ["ECONOMY", "BUSINESS"]){
+    const e = ((RAW && RAW.cabins && RAW.cabins[key]) || []).find(x => x.route === route);
+    if (e) return e.city;
+  }
+  return route;
+}
+function shareSentence(share){
+  if (!(typeof share === "number" && share > 0)) return "";
+  if (share > 0.5) return "Most dates are at or under it.";
+  const n = Math.max(2, Math.round(1 / share));
+  return `About 1 in ${n} dates is at or under it.`;
+}
+
+// --- local alert state + server sync ---
+const AKEY = "fares.alerts.v1";   // {"HKG-ECONOMY": true, ...}
+let PUSH_MODE = null;   // null = unchecked; "ok" | "ios" | "unsupported" | "denied" | "hide"
+let PUSH_KEY = null;
+function readAlerts(){
+  try{
+    const o = JSON.parse(localStorage.getItem(AKEY) || "{}");
+    return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+  }catch(_){ return {}; }
+}
+function writeAlerts(o){
+  try{ localStorage.setItem(AKEY, JSON.stringify(o)); }catch(_){}
+}
+function alertOn(route, cabin){ return readAlerts()[route + "-" + cabin] === true; }
+function setAlert(route, cabin, on){
+  const o = readAlerts(), k = route + "-" + cabin;
+  if (on) o[k] = true; else delete o[k];
+  writeAlerts(o);
+}
+function anyAlertOn(){
+  const st = readAlerts();
+  return Object.keys(st).some(k => st[k] === true);
+}
+function currentTarget(route, cabin){
+  const stored = readTargets();
+  const v = stored[cabin] ? stored[cabin][route] : undefined;
+  if (typeof v === "number" && isFinite(v) && v >= 0) return Math.round(v);
+  const sv = serverTarget(cabin, route);
+  return sv != null ? sv : null;
+}
+// Every switched-on pair with its current target; pairs without a valid
+// target are left out (the server needs an integer 50-50000).
+function alertsPayload(){
+  const out = [], st = readAlerts();
+  for (const k of Object.keys(st)){
+    if (st[k] !== true) continue;
+    const i = k.lastIndexOf("-");
+    const route = k.slice(0, i), cabin = k.slice(i + 1);
+    const t = currentTarget(route, cabin);
+    if (t == null || t < 50 || t > 50000) continue;
+    out.push({route, cabin, target: t});
+  }
+  return out;
+}
+function b64ToU8(s){
+  const pad = "=".repeat((4 - s.length % 4) % 4);
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/") + pad);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+async function checkPush(){
+  if (PUSH_MODE) return PUSH_MODE;
+  // Ask the server first: when alerts are off there (503), hide the whole
+  // alert UI on every device, whatever the browser supports or allows.
+  try{
+    const res = await fetch("/api/push/key");
+    if (res.status === 503){ PUSH_MODE = "hide"; return PUSH_MODE; }
+    if (!res.ok) throw new Error();
+    const j = await res.json();
+    if (!j || typeof j.publicKey !== "string") throw new Error();
+    PUSH_KEY = j.publicKey;
+  }catch(_){ PUSH_MODE = "unsupported"; return PUSH_MODE; }
+  const supported = window.isSecureContext && "serviceWorker" in navigator &&
+    "PushManager" in window && "Notification" in window;
+  if (!supported){ PUSH_MODE = isIOS && !standalone ? "ios" : "unsupported"; return PUSH_MODE; }
+  if (isIOS && !standalone){ PUSH_MODE = "ios"; return PUSH_MODE; }
+  if (Notification.permission === "denied"){ PUSH_MODE = "denied"; return PUSH_MODE; }
+  PUSH_MODE = "ok";
+  return PUSH_MODE;
+}
+function showAerr(el, msg){ if (el){ el.textContent = msg; el.hidden = false; } }
+function hideAerr(el){ if (el){ el.hidden = true; el.textContent = ""; } }
+
+async function enableAlert(route, cabin, errEl){
+  const mode = await checkPush();
+  if (mode === "hide") return false;
+  if (mode === "ios"){
+    showAerr(errEl, "On iPhone, add this app to your Home Screen first, then turn alerts on there.");
+    return false;
+  }
+  if (mode === "unsupported"){
+    showAerr(errEl, "This browser can't show alerts.");
+    return false;
+  }
+  let wasOn = null;   // null until we touch storage; see the catch
+  try{
+    // Permission is requested only from the tap that flips the switch.
+    if (Notification.permission === "default"){
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") throw new Error("denied");
+    }
+    if (Notification.permission !== "granted") throw new Error("denied");
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true, applicationServerKey: b64ToU8(PUSH_KEY)
+    });
+    // Mark this pair on before building the payload, or the first bell sends
+    // an empty list; the catch below turns it back off on any failure.
+    wasOn = alertOn(route, cabin);
+    setAlert(route, cabin, true);
+    const alerts = alertsPayload();
+    if (!alerts.some(a => a.route === route && a.cabin === cabin)) throw new Error("no-target");
+    const res = await fetch("/api/push/subscribe", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({subscription: sub.toJSON(), alerts})
+    });
+    if (res.status === 429){
+      const j = await res.json().catch(() => ({}));
+      throw new Error(typeof j.detail === "string" && j.detail ? j.detail : "This tracker has reached its alert limit.");
+    }
+    if (!res.ok) throw new Error();
+    return true;
+  }catch(err){
+    if (wasOn === false) setAlert(route, cabin, false);
+    const msg = String((err && err.message) || "");
+    if (msg === "denied") showAerr(errEl, "Notifications are blocked for this site in your browser settings.");
+    else if (msg === "no-target") showAerr(errEl, "Set a target for this route first.");
+    else showAerr(errEl, "Couldn't turn alerts on. Try again.");
+    return false;
+  }
+}
+async function disableAlert(route, cabin){
+  setAlert(route, cabin, false);
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub){
+      const alerts = alertsPayload();
+      if (alerts.length){
+        const res = await fetch("/api/push/subscribe", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({subscription: sub.toJSON(), alerts})
+        });
+        if (!res.ok) throw new Error();
+      } else {
+        await fetch("/api/push/unsubscribe", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({endpoint: sub.endpoint})
+        });
+        try{ await sub.unsubscribe(); }catch(_){}
+      }
+    }
+    return true;
+  }catch(_){
+    setAlert(route, cabin, true);   // revert
+    return false;
+  }
+}
+// Target edits (Targets sheet, "Use S$...") re-POST the switched-on pairs,
+// debounced.
+let resyncTimer = null;
+function alertResyncDebounced(){
+  clearTimeout(resyncTimer);
+  resyncTimer = setTimeout(alertResync, 800);
+}
+async function alertResync(){
+  if (!anyAlertOn()) return;
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    const alerts = alertsPayload();
+    if (!alerts.length){
+      await fetch("/api/push/unsubscribe", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({endpoint: sub.endpoint})
+      });
+      try{ await sub.unsubscribe(); }catch(_){}
+      return;
+    }
+    await fetch("/api/push/subscribe", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({subscription: sub.toJSON(), alerts})
+    });
+  }catch(_){}
+}
+async function sendTest(btn){
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const out = document.getElementById("t-test-out");
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) throw new Error();
+    const res = await fetch("/api/push/test", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({endpoint: sub.endpoint})
+    });
+    let msg;
+    if (res.ok) msg = "Sent";
+    else if (res.status === 429){
+      const j = await res.json().catch(() => ({}));
+      msg = typeof j.detail === "string" && j.detail ? j.detail : "Too many requests. Try again later.";
+    }
+    else if (res.status === 404) msg = "This device is not subscribed. Turn alerts on first.";
+    else msg = "Couldn't send the test. Try again.";
+    if (out) out.textContent = msg;
+  }catch(_){
+    if (out) out.textContent = "Couldn't send the test. Try again.";
+  }
+  setTimeout(() => { btn.disabled = false; if (out) out.textContent = ""; }, 5000);
+}
+// Keep every bell and the history switch in step with the stored state.
+function syncBells(){
+  document.querySelectorAll("#t-body .bell").forEach(b =>
+    b.setAttribute("aria-checked", alertOn(b.dataset.route, b.dataset.cabin) ? "true" : "false"));
+  const foot = document.getElementById("t-alertfoot");
+  if (foot) foot.hidden = !anyAlertOn();
+}
+function syncHistSwitch(){
+  const sw = document.getElementById("h-sw");
+  if (sw && sw.getAttribute("aria-disabled") !== "true")
+    sw.setAttribute("aria-checked", alertOn(hRoute, hCabin) ? "true" : "false");
+}
+
+// --- history sheet ---
+function openHistory(route, cabin, opener){
+  hRoute = route;
+  hCabin = (cabin || "ECONOMY").toUpperCase();
+  hOpener = opener || null;
+  hTitle.textContent = cityName(route);
+  hsegSet(hCabin);
+  if (hOpen) { loadHist(); return; }
+  hOpen = true;
+  clearTimeout(hHideTimer);
+  document.body.style.overflow = "hidden";
+  hOv.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!hOpen) return;
+    hOv.classList.add("on");
+    hPanel.focus();
+  }));
+  loadHist();
+}
+function closeHistory(){
+  if (!hOpen) return;
+  hOpen = false;
+  destroyHistCharts();
+  hOv.classList.remove("on");
+  hHideTimer = setTimeout(() => {
+    hOv.hidden = true;
+    document.body.style.overflow = "";
+    if (hOpener && document.contains(hOpener)) hOpener.focus();
+  }, 330);
+}
+function hsegSet(cab){
+  document.getElementById("h-cab-eco").setAttribute("aria-pressed", cab === "ECONOMY" ? "true" : "false");
+  document.getElementById("h-cab-biz").setAttribute("aria-pressed", cab === "BUSINESS" ? "true" : "false");
+}
+async function loadHist(){
+  const req = ++hReq;
+  destroyHistCharts();
+  hBody.innerHTML = '<div class="hstate"><p>Loading price history…</p></div>';
+  const key = hRoute + "|" + hCabin;
+  let payload = histCache[key];
+  if (!payload){
+    try{
+      const res = await fetch("/api/history?route=" + encodeURIComponent(hRoute) + "&cabin=" + hCabin);
+      if (!res.ok) throw new Error();
+      payload = await res.json();
+      histCache[key] = payload;
+    }catch(_){ payload = null; }
+  }
+  await checkPush();
+  if (!hOpen || req !== hReq) return;
+  if (!payload){
+    hBody.innerHTML = `<div class="hstate"><p>Couldn't load price history.</p>
+      <button type="button" class="hlink" id="h-retry">Try again</button></div>`;
+    const rb = document.getElementById("h-retry");
+    if (rb) rb.addEventListener("click", () => { delete histCache[key]; loadHist(); });
+    return;
+  }
+  renderHist(payload);
+}
+function alertRowHtml(){
+  if (PUSH_MODE === "hide") return "";
+  const t = currentTarget(hRoute, hCabin);
+  if (PUSH_MODE !== "ok"){
+    const msg = PUSH_MODE === "ios"
+      ? "On iPhone, add this app to your Home Screen first, then turn alerts on there."
+      : PUSH_MODE === "denied"
+      ? "Notifications are blocked for this site in your browser settings."
+      : "This browser can't show alerts.";
+    return `<div class="halert"><p class="atxt">${msg}</p></div>`;
+  }
+  const on = alertOn(hRoute, hCabin);
+  const label = t != null ? `Alert me when it's under ${sgd(t)}` : "Alert me when it's under your target";
+  const dis = t != null ? "" : ' aria-disabled="true"';
+  return `<div class="halert">
+      <button type="button" class="sw" id="h-sw" role="switch" aria-checked="${on ? "true" : "false"}" aria-label="${esc(label)}"${dis}></button>
+      <div class="atxt">${label}<span class="asub">${t != null ? "Once a day after the 09:00 check." : "Set a target first."}</span></div>
+    </div>
+    <p class="aerr" id="h-aerr" hidden></p>`;
+}
+function renderHist(p){
+  const st = p.stats;
+  let html = "";
+  if (!p.byDate || !p.byDate.length){
+    hBody.innerHTML = `<div class="hstate">
+        <p>Price history appears after the first 10-month check.</p>
+      </div>` + alertRowHtml();
+    wireHistBody(p);
+    return;
+  }
+  if (st){
+    html += `<p class="hstat">Low ${sgd(st.low)} · Typical ${sgd(st.typical)} · High ${sgd(st.high)}</p>
+      <p class="hstatnote">Cheapest full-service fare per departure date, next 10 months, 12-day trip.</p>`;
+  }
+  html += `<div class="hchart"><canvas id="h-canvas" role="img" aria-label="Fare by departure date over the next 10 months"></canvas></div>`;
+  if (st && st.suggested != null){
+    const s = shareSentence(st.share);
+    html += `<div class="hsuggest"><span>Suggested target: <b>${sgd(st.suggested)}</b>.${s ? " " + s : ""}</span>
+      <button type="button" class="huse" id="h-use" data-target="${st.suggested}">Use ${sgd(st.suggested)}</button></div>`;
+  }
+  if (p.daily && p.daily.length >= 2){
+    html += `<h3 class="hsparkcap">Cheapest fare, checked daily</h3>
+      <div class="hspark"><canvas id="h-spark" role="img" aria-label="Cheapest fare, checked daily"></canvas></div>`;
+  } else {
+    const n = p.daily ? p.daily.length : 0;
+    html += `<p class="hnote">This builds up as the daily check runs (${n} ${n === 1 ? "day" : "days"} so far).</p>`;
+  }
+  html += alertRowHtml();
+  hBody.innerHTML = html;
+  wireHistBody(p);
+  drawHistChart(p);
+  drawSpark(p);
+}
+function wireHistBody(p){
+  const use = document.getElementById("h-use");
+  if (use) use.addEventListener("click", () => {
+    const t = Number(use.dataset.target);
+    if (!isFinite(t)) return;
+    const o = readTargets();
+    o[hCabin] = {...(o[hCabin] || {}), [hRoute]: t};
+    writeTargets(o);
+    refresh();               // the page behind updates
+    renderHist(p);           // and the chart's target line, green points, alert label
+    if (alertOn(hRoute, hCabin)) alertResyncDebounced();
+  });
+  const sw = document.getElementById("h-sw");
+  if (sw && sw.getAttribute("aria-disabled") !== "true") sw.addEventListener("click", async () => {
+    if (hSwBusy) return;
+    hSwBusy = true;
+    const errEl = document.getElementById("h-aerr");
+    hideAerr(errEl);
+    const on = sw.getAttribute("aria-checked") === "true";
+    if (on){
+      const ok = await disableAlert(hRoute, hCabin);
+      if (ok) sw.setAttribute("aria-checked", "false");
+      else showAerr(errEl, "Couldn't turn alerts off. Try again.");
+    } else {
+      const ok = await enableAlert(hRoute, hCabin, errEl);
+      if (ok) sw.setAttribute("aria-checked", "true");
+    }
+    hSwBusy = false;
+    syncBells();
+  });
+}
+
+// --- charts (Chart.js is lazy-loaded the first time a sheet opens) ---
+function ensureChartLib(){
+  if (window.Chart) return Promise.resolve();
+  if (!chartLibPromise){
+    chartLibPromise = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "/vendor/chart.umd.js";
+      s.onload = () => res();
+      s.onerror = () => { chartLibPromise = null; rej(new Error("chart lib")); };
+      document.head.appendChild(s);
+    });
+  }
+  return chartLibPromise;
+}
+function destroyHistCharts(){
+  if (hChart){ hChart.destroy(); hChart = null; }
+  if (hSpark){ hSpark.destroy(); hSpark = null; }
+}
+function token(name, fallback){
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+async function drawHistChart(p){
+  try{ await ensureChartLib(); }catch(_){ return; }
+  if (!hOpen || !window.Chart) return;
+  const cv = document.getElementById("h-canvas");
+  if (!cv) return;
+  const ink = token("--ink", "#f2f0eb"), mute = token("--mute", "#a9a69f"),
+        faint = token("--faint", "#8a867f"), lineC = token("--line", "rgba(242,240,235,.12)"),
+        go = token("--go", "#41c493"), raise = token("--raise", "#1b1d22");
+  const font = {family: '"Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif', size: 11};
+  const rows = p.byDate;
+  const target = currentTarget(hRoute, hCabin);
+  const targetLine = {
+    id: "targetLine",
+    afterDatasetsDraw(chart){
+      if (target == null) return;
+      const a = chart.chartArea;
+      if (!a) return;
+      const y = chart.scales.y.getPixelForValue(target);
+      if (y < a.top || y > a.bottom) return;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = ink; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = ink;
+      ctx.font = "600 11px 'Schibsted Grotesk', system-ui, sans-serif";
+      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText("your target " + sgd(target), a.right - 4, y - 3);
+      ctx.restore();
+    }
+  };
+  hChart = new Chart(cv, {
+    type: "line",
+    data: {
+      labels: rows.map(r => fmtD.format(pdate(r.departure))),
+      datasets: [{
+        data: rows.map(r => r.price),
+        borderColor: mute, borderWidth: 1.5, tension: 0,
+        fill: true, backgroundColor: "rgba(242,240,235,.06)",
+        pointRadius: c => (target != null && rows[c.dataIndex] && rows[c.dataIndex].price <= target) ? 2.5 : 0,
+        pointBackgroundColor: go, pointBorderWidth: 0,
+        pointHoverRadius: 4, pointHoverBackgroundColor: go, pointHoverBorderColor: ink
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: reduce ? false : {duration: 300},
+      interaction: {mode: "index", intersect: false},
+      plugins: {
+        legend: {display: false},
+        tooltip: {
+          backgroundColor: raise, borderColor: lineC, borderWidth: 1,
+          titleColor: ink, bodyColor: mute,
+          titleFont: {family: font.family, size: 12, weight: "bold"}, bodyFont: font,
+          padding: 10, cornerRadius: 10, displayColors: false, caretSize: 5,
+          callbacks: {
+            title: items => fmtDT.format(pdate(rows[items[0].dataIndex].departure)),
+            label: item => {
+              const r = rows[item.dataIndex];
+              return `${r.name} ${sgd(r.price)} · back ${fmtD.format(pdate(r.return))}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {grid: {display: false}, border: {color: lineC},
+            ticks: {color: faint, font, maxRotation: 0, autoSkip: true, maxTicksLimit: 6}},
+        y: {grid: {color: "rgba(242,240,235,.07)"}, border: {display: false},
+            ticks: {color: faint, font, maxTicksLimit: 5,
+                    callback: v => "S$" + Number(v).toLocaleString("en-SG")}}
+      }
+    },
+    plugins: [targetLine]
+  });
+}
+async function drawSpark(p){
+  if (!p.daily || p.daily.length < 2) return;
+  try{ await ensureChartLib(); }catch(_){ return; }
+  if (!hOpen || !window.Chart) return;
+  const cv = document.getElementById("h-spark");
+  if (!cv) return;
+  const mute = token("--mute", "#a9a69f");
+  hSpark = new Chart(cv, {
+    type: "line",
+    data: {
+      labels: p.daily.map(d => d.date),
+      datasets: [{
+        data: p.daily.map(d => d.low),
+        borderColor: mute, borderWidth: 1.5, pointRadius: 0,
+        fill: true, backgroundColor: "rgba(242,240,235,.05)", tension: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false, events: [], layout: {padding: 2},
+      plugins: {legend: {display: false}, tooltip: {enabled: false}},
+      scales: {x: {display: false}, y: {display: false}}
+    }
+  });
+}
+
+// Sheet plumbing: backdrop, Esc, focus trap, swipe-down (same as Targets).
+document.getElementById("h-close").addEventListener("click", closeHistory);
+hBack.addEventListener("click", closeHistory);
+document.getElementById("h-cab-eco").addEventListener("click", e => {
+  if (e.currentTarget.dataset.cabin === hCabin) return;
+  hCabin = "ECONOMY"; hsegSet(hCabin); loadHist();
+});
+document.getElementById("h-cab-biz").addEventListener("click", e => {
+  if (e.currentTarget.dataset.cabin === hCabin) return;
+  hCabin = "BUSINESS"; hsegSet(hCabin); loadHist();
+});
+document.addEventListener("keydown", e => {
+  if (hOpen && e.key === "Escape"){ e.preventDefault(); closeHistory(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-hist]");
+  if (!b) return;
+  openHistory(b.dataset.hist, cabin === "eco" ? "ECONOMY" : "BUSINESS", b);
+});
+hPanel.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || !hOpen) return;
+  const f = [...hPanel.querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === hPanel)){
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && document.activeElement === last){
+    e.preventDefault(); first.focus();
+  }
+});
+let hDY0 = null, hDX0 = 0, hDDY = 0, hDActive = false;
+hPanel.addEventListener("pointerdown", e => {
+  if (!hOpen || innerWidth > 720) return;
+  if (e.target.closest("input,button")) return;
+  if (hBody.scrollTop > 0) return;
+  hDY0 = e.clientY; hDX0 = e.clientX; hDDY = 0; hDActive = false;
+});
+hPanel.addEventListener("pointermove", e => {
+  if (hDY0 === null) return;
+  const dx = e.clientX - hDX0, dy = e.clientY - hDY0;
+  if (!hDActive){
+    if (dy < 10 || dy <= Math.abs(dx)){
+      if (dy < -10 || Math.abs(dx) > 12) hDY0 = null;
+      return;
+    }
+    hDActive = true;
+    hPanel.classList.add("drag");
+    try{ hPanel.setPointerCapture(e.pointerId); }catch(_){}
+  }
+  hDDY = Math.max(0, dy);
+  hPanel.style.transform = "translateY(" + hDDY + "px)";
+});
+function endHDrag(){
+  if (hDY0 === null) return;
+  const active = hDActive, dy = hDDY;
+  hDY0 = null; hDActive = false; hDDY = 0;
+  hPanel.classList.remove("drag");
+  hPanel.style.transition = "";
+  if (active && dy > hPanel.offsetHeight * 0.25) closeHistory();
+  else hPanel.style.transform = "";
+}
+hPanel.addEventListener("pointerup", endHDrag);
+hPanel.addEventListener("pointercancel", endHDrag);
+
+// Bells and the test button on the Targets sheet.
+tBody.addEventListener("click", async e => {
+  const bell = e.target.closest(".bell");
+  if (bell){
+    const route = bell.dataset.route, cab = bell.dataset.cabin;
+    const errEl = document.getElementById("t-aerr");
+    hideAerr(errEl);
+    if (bell.getAttribute("aria-checked") === "true"){
+      const ok = await disableAlert(route, cab);
+      if (ok){ bell.setAttribute("aria-checked", "false"); syncBells(); }
+      else showAerr(errEl, "Couldn't turn alerts off. Try again.");
+      syncHistSwitch();
+    } else {
+      bell.setAttribute("aria-busy", "true");
+      const ok = await enableAlert(route, cab, errEl);
+      bell.removeAttribute("aria-busy");
+      if (ok){ bell.setAttribute("aria-checked", "true"); syncBells(); }
+      syncHistSwitch();
+    }
+    return;
+  }
+  const tb = e.target.closest("#t-test");
+  if (tb) sendTest(tb);
+});
 
 // ---- Install hint ----
 // Chrome/Android: keep beforeinstallprompt and show an Install button.

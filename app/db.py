@@ -105,6 +105,30 @@ CREATE TABLE IF NOT EXISTS range_quotes (
 
 CREATE INDEX IF NOT EXISTS idx_range_quotes_lookup
     ON range_quotes(route, cabin, scan_id);
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    tests_today INTEGER NOT NULL DEFAULT 0,
+    tests_day TEXT
+);
+
+CREATE TABLE IF NOT EXISTS push_alerts (
+    sub_id INTEGER NOT NULL REFERENCES push_subscriptions(id)
+        ON DELETE CASCADE,
+    route TEXT NOT NULL,
+    cabin TEXT NOT NULL,
+    target_sgd INTEGER NOT NULL,
+    last_sent_price INTEGER,
+    last_sent_provider TEXT,
+    last_sent_departure TEXT,
+    last_sent_at TEXT,
+    PRIMARY KEY (sub_id, route, cabin)
+);
 """
 
 
@@ -214,6 +238,66 @@ def insert_range_quotes(conn: sqlite3.Connection, rows: list[tuple]) -> int:
     )
     conn.commit()
     return len(rows)
+
+
+def range_scan_with_rows(
+        conn: sqlite3.Connection, route: str, cabin: str) -> int | None:
+    """Newest range scan that has rows for route+cabin (any status), or None."""
+    row = conn.execute(
+        "SELECT scan_id FROM range_quotes WHERE route=? AND cabin=?"
+        " ORDER BY scan_id DESC LIMIT 1", (route, cabin)).fetchone()
+    return None if row is None else int(row["scan_id"])
+
+
+def range_by_date(
+        conn: sqlite3.Connection, route: str, cabin: str,
+        scan_id: int) -> list[sqlite3.Row]:
+    """One row per departure date in a scan: the cheapest row across carriers
+    (ties: lowest carrier code), sorted by departure date."""
+    return conn.execute(
+        "SELECT rq.departure_date, rq.return_date, rq.carrier_code,"
+        " rq.carrier_name, rq.price_sgd FROM range_quotes rq"
+        " WHERE rq.scan_id=? AND rq.route=? AND rq.cabin=?"
+        " AND rq.id = (SELECT r2.id FROM range_quotes r2"
+        "   WHERE r2.scan_id=rq.scan_id AND r2.route=rq.route"
+        "   AND r2.cabin=rq.cabin AND r2.departure_date=rq.departure_date"
+        "   ORDER BY r2.price_sgd, r2.carrier_code, r2.id LIMIT 1)"
+        " ORDER BY rq.departure_date",
+        (scan_id, route, cabin)).fetchall()
+
+
+def range_scans_with_rows(
+        conn: sqlite3.Connection, route: str, cabin: str,
+        limit: int) -> list[sqlite3.Row]:
+    """The last `limit` SUCCESS/PARTIAL scans that have rows for route+cabin,
+    newest first."""
+    return conn.execute(
+        "SELECT rs.* FROM range_scans rs WHERE rs.status"
+        " IN ('SUCCESS','PARTIAL')"
+        " AND EXISTS (SELECT 1 FROM range_quotes rq"
+        "   WHERE rq.scan_id=rs.id AND rq.route=? AND rq.cabin=?)"
+        " ORDER BY rs.id DESC LIMIT ?", (route, cabin, limit)).fetchall()
+
+
+# ------------------------------------------------------ push-alert helpers
+
+def push_subscription_count(conn: sqlite3.Connection) -> int:
+    return int(conn.execute(
+        "SELECT COUNT(*) FROM push_subscriptions").fetchone()[0])
+
+
+def push_subscription_by_endpoint(
+        conn: sqlite3.Connection, endpoint: str) -> sqlite3.Row | None:
+    return conn.execute(
+        "SELECT * FROM push_subscriptions WHERE endpoint=?",
+        (endpoint,)).fetchone()
+
+
+def push_alerts_for_sub(conn: sqlite3.Connection,
+                        sub_id: int) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM push_alerts WHERE sub_id=? ORDER BY route, cabin",
+        (sub_id,)).fetchall()
 
 
 def get_thresholds(conn: sqlite3.Connection) -> dict[tuple[str, str], dict]:

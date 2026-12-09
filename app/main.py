@@ -13,7 +13,8 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import db
-from .api import alerts, carriers, dashboard, health, poll, summary, thresholds, trends
+from .api import (alerts, carriers, dashboard, health, history, poll, push,
+                  summary, thresholds, trends)
 from .cli import build_notifiers, build_provider
 from .config import Settings, default_config_path, load_config, seed_rows
 from .services.poller import run_poll
@@ -23,7 +24,10 @@ logging.basicConfig(level=logging.INFO,
                     format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("flight-tracker")
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+# FLIGHT_TRACKER_FRONTEND_DIR lets an instance serve a frozen copy of the
+# frontend (e.g. while the working tree is mid-edit).
+FRONTEND_DIR = Path(os.environ.get("FLIGHT_TRACKER_FRONTEND_DIR")
+                    or Path(__file__).resolve().parent.parent / "frontend")
 
 
 def _scheduler_enabled() -> bool:
@@ -58,6 +62,15 @@ async def _scheduled_poll(app: FastAPI) -> None:
                      scan.get("calls", 0))
         except Exception:
             log.exception("scheduled range scan crashed")
+        # Web push alerts run after the range scan, in their own try/except:
+        # a push failure never fails the job.
+        if settings.push_enabled:
+            try:
+                from .services.push import send_push_alerts
+                counts = await send_push_alerts(conn, config, settings)
+                log.info("push alerts: %s", counts)
+            except Exception:
+                log.exception("scheduled push alerts crashed")
     finally:
         conn.close()
 
@@ -133,6 +146,8 @@ def create_app() -> FastAPI:
     app.include_router(alerts.router, prefix="/api")
     app.include_router(thresholds.router, prefix="/api")
     app.include_router(trends.router, prefix="/api")
+    app.include_router(history.router, prefix="/api")
+    app.include_router(push.router, prefix="/api")
     app.include_router(carriers.router, prefix="/api")
     app.include_router(dashboard.router, prefix="/api")
     app.include_router(poll.router, prefix="/api")

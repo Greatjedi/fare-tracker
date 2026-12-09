@@ -1,0 +1,159 @@
+"""GET /api/history — 10-month price history to pick an alert target.
+
+Built only from the range scan (range_scans / range_quotes, provider fli,
+12-day trip); providers are never mixed in one series. "Fare" = cheapest
+full-service round-trip price in SGD for route+cabin. Dates/days are
+Asia/Singapore (settings.timezone).
+
+- byDate: the newest range scan with rows for route+cabin, one item per
+  departure date (cheapest row across carriers, ties: lowest carrier code).
+- stats: low/typical/high/suggested over byDate prices (nearest-rank
+  percentiles), plus share; suggested and share are null when n < 10,
+  stats null when there are no rows.
+- daily: one point per SGT day over the last 120 SUCCESS/PARTIAL scans with
+  rows (newest scan of the day wins; thin scans are skipped so a throttled
+  check cannot draw a false spike), oldest first.
+"""
+from __future__ import annotations
+
+import math
+import sqlite3
+import statistics
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse
+
+from .. import db
+from ..config import AppConfig, Settings
+from .deps import get_config, get_db, get_settings
+
+router = APIRouter()
+
+NO_DATA = JSONResponse(status_code=503, content={"detail": "no data yet"})
+CABINS = ("ECONOMY", "BUSINESS")
+DAILY_SCAN_LIMIT = 120
+_TS_FMT = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def _parse_ts(value: str | None) -> datetime | None:
+    """Parse the '%Y-...Z' timestamps the poller writes; None when unusable."""
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, _TS_FMT).replace(tzinfo=timezone.utc)
+    except ValueError:
+        pass
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _nearest_rank(sorted_prices: list[int], pct: float) -> int:
+    """Nearest-rank percentile: rank = ceil(pct * n), 1-indexed."""
+    idx = math.ceil(pct * len(sorted_prices)) - 1
+    return sorted_prices[max(idx, 0)]
+
+
+def _stats(prices: list[int]) -> dict | None:
+    """low/typical/high/suggested/share/n over byDate prices.
+
+    suggested = 20th percentile (nearest-rank) rounded to the NEAREST
+    multiple of 10, clamped to at least low (a target below every date
+    would never fire). share = fraction of dates at or under it. n < 10:
+    suggested and share null. No rows: stats null.
+    """
+    if not prices:
+        return None
+    s = sorted(prices)
+    n = len(s)
+    out: dict = {
+        "low": s[0],
+        "typical": int(round(statistics.median(s))),
+        "high": _nearest_rank(s, 0.90),
+        "n": n,
+    }
+    if n < 10:
+        out["suggested"] = None
+        out["share"] = None
+        return out
+    p20 = _nearest_rank(s, 0.20)
+    suggested = max(((p20 + 5) // 10) * 10, s[0])
+    out["suggested"] = suggested
+    out["share"] = round(sum(1 for p in s if p <= suggested) / n, 2)
+    return out
+
+
+def _daily(conn: sqlite3.Connection, route: str, cabin: str,
+           tz: ZoneInfo) -> list[dict]:
+    """One point per SGT day over the last DAILY_SCAN_LIMIT scans with rows,
+    oldest first. Thin scans (per-date count under half the median of the
+    series) are skipped; the newest scan of a day wins."""
+    scans = db.range_scans_with_rows(conn, route, cabin, DAILY_SCAN_LIMIT)
+    if not scans:
+        return []
+    per_scan = [(sc, [int(r["price_sgd"])
+                      for r in db.range_by_date(conn, route, cabin, sc["id"])])
+                for sc in scans]
+    median_count = statistics.median(len(prices) for _, prices in per_scan)
+    newest_by_day: dict[str, list[int]] = {}
+    for sc, prices in per_scan:  # newest first: first sighting wins
+        if len(prices) < median_count / 2:
+            continue  # throttled scan: would draw a false spike
+        started = _parse_ts(sc["started_at"])
+        if started is None:
+            continue
+        day = started.astimezone(tz).date().isoformat()
+        newest_by_day.setdefault(day, prices)
+    return [{"date": day, "low": min(prices),
+             "typical": int(round(statistics.median(prices)))}
+            for day, prices in sorted(newest_by_day.items())]
+
+
+@router.get("/history")
+def history(
+    route: str,
+    cabin: str,
+    conn: sqlite3.Connection = Depends(get_db),
+    config: AppConfig = Depends(get_config),
+    settings: Settings = Depends(get_settings),
+):
+    cabin_u = cabin.upper()
+    if cabin_u not in CABINS:
+        raise HTTPException(422, detail="cabin must be ECONOMY or BUSINESS")
+    if route not in config.destinations:
+        raise HTTPException(404, detail="unknown route")
+    try:
+        scan_id = db.range_scan_with_rows(conn, route, cabin_u)
+        by_date: list[dict] = []
+        stats: dict | None = None
+        scanned_at: str | None = None
+        if scan_id is not None:
+            scan = conn.execute(
+                "SELECT started_at, completed_at FROM range_scans WHERE id=?",
+                (scan_id,)).fetchone()
+            if scan is not None:
+                scanned_at = scan["completed_at"] or scan["started_at"]
+            by_date = [{"departure": r["departure_date"],
+                        "return": r["return_date"],
+                        "price": int(r["price_sgd"]),
+                        "code": r["carrier_code"],
+                        "name": r["carrier_name"]}
+                       for r in db.range_by_date(conn, route, cabin_u,
+                                                 scan_id)]
+            stats = _stats([d["price"] for d in by_date])
+        info = config.destination_info.get(route)
+        return {
+            "route": route,
+            "city": (info.name if info and info.name else route),
+            "cabin": cabin_u,
+            "scannedAt": scanned_at,
+            "byDate": by_date,
+            "stats": stats,
+            "daily": _daily(conn, route, cabin_u, ZoneInfo(settings.timezone)),
+        }
+    except sqlite3.Error:
+        return NO_DATA

@@ -20,6 +20,7 @@ from .providers.serpapi import SerpApiProvider
 from .providers.skiplagged import SkiplaggedProvider
 from .services.poller import run_poll
 from .services.range_scan import run_range_scan
+from .services.push import send_push_alerts
 
 log = logging.getLogger(__name__)
 
@@ -88,6 +89,17 @@ def cmd_poll(args: argparse.Namespace) -> None:
     print(json.dumps(result))
 
 
+def cmd_push_alerts(args: argparse.Namespace) -> None:
+    logging.basicConfig(level=logging.INFO)
+    settings = Settings()
+    app = load_config(args.config)
+    conn = db.get_connection(settings.database_path)
+    db.init_db(conn)  # idempotent: creates push_* tables on an older DB
+    counts = asyncio.run(send_push_alerts(conn, app, settings,
+                                          dry_run=args.dry_run))
+    print(json.dumps(counts))
+
+
 def cmd_scan_range(args: argparse.Namespace) -> None:
     logging.basicConfig(level=logging.INFO)
     settings = Settings()
@@ -126,6 +138,14 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--stay-days", type=int, default=12)
     s.add_argument("--config", default=default_config_path())
     s.set_defaults(func=cmd_scan_range)
+
+    pa = sub.add_parser("push-alerts",
+                        help="evaluate web push alerts against current fares")
+    pa.add_argument("--dry-run", action="store_true",
+                    help="print the counts and titles it would send; no "
+                         "network, no state change")
+    pa.add_argument("--config", default=default_config_path())
+    pa.set_defaults(func=cmd_push_alerts)
 
     args = p.parse_args(argv)
     if args.cmd == "poll" and args.provider is None:

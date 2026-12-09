@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .models import BaggageProfile, CarrierConfig, Threshold
@@ -37,6 +37,46 @@ class Settings(BaseSettings):
     # Public base URL (no trailing slash expected; one is stripped) used to
     # build canonical/og/twitter URLs. None = strip the URL lines instead.
     site_url: str | None = None
+
+    # Web push alerts (FT-J7 Run B). PUSH_ENABLED false = endpoints 503 and
+    # the sender does nothing.
+    push_enabled: bool = True
+    # VAPID contact: must be https://... or mailto:.... Defaults to SITE_URL
+    # when set, else the public repo URL. See the vapid_subject property.
+    vapid_subject: str | None = None
+    # Hard cap on stored subscriptions; new ones past the cap get 429.
+    push_max_subscriptions: int = 500
+    # When true the rate-limit client IP is CF-Connecting-IP, else the first
+    # X-Forwarded-For, else the socket peer. When false always the peer.
+    trust_proxy_headers: bool = False
+
+    @field_validator("vapid_subject")
+    @classmethod
+    def _check_vapid_subject(cls, v: str | None) -> str | None:
+        """VAPID_SUBJECT must be https://... or mailto:... (RFC 8292)."""
+        if v and not (v.startswith("https://") or v.startswith("mailto:")):
+            raise ValueError(
+                "VAPID_SUBJECT must start with https:// or mailto:")
+        return v
+
+    @property
+    def vapid_subject_value(self) -> str:
+        """Effective VAPID subject: the configured value, else SITE_URL, else
+        https://github.com (never empty: VAPID claims require a sub).
+
+        py_vapid only accepts an https subject WITHOUT a path
+        (https://host), so https values are reduced to scheme://host;
+        mailto: values pass through unchanged."""
+        from urllib.parse import urlparse
+        for value in (self.vapid_subject, self.site_url):
+            if not value:
+                continue
+            if value.startswith("mailto:"):
+                return value
+            host = urlparse(value).hostname
+            if value.startswith("https://") and host:
+                return f"https://{host}"
+        return "https://github.com"
 
     @property
     def poll_cron_expression(self) -> str:
