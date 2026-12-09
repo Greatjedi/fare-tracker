@@ -32,7 +32,7 @@ D0, D1 = date(2027, 1, 13), date(2027, 1, 25)
 @pytest.fixture()
 def conn(tmp_path):
     c = db.get_connection(tmp_path / "t.db")
-    db.init_db(c, seed_rows(load_config("config.yaml")))
+    db.init_db(c, seed_rows(load_config("tests/fixtures/config_3city.yaml")))
     yield c
     c.close()
 
@@ -43,7 +43,7 @@ def _mock(app):
 
 
 def test_mock_poll_full_success(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     result = _run(run_poll(conn, app, _mock(app), settings=Settings(),
                            now=NOW, departure_date=D0))
     assert result["status"] == "SUCCESS"
@@ -87,7 +87,7 @@ class _Broken:
 
 
 def test_route_failure_marks_partial(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     result = _run(run_poll(conn, app, _Broken(), settings=Settings(),
                            now=NOW, departure_date=D0))
     assert result["status"] == "FAILED"  # no route succeeded at all
@@ -113,7 +113,7 @@ class _Flaky(MockProvider):
 
 
 def test_partial_when_one_route_fails(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     result = _run(run_poll(conn, app, _Flaky(primary_carrier="CX",
                                              carrier_names={c.code: c.name
                                                             for c in app.carriers}),
@@ -125,7 +125,7 @@ def test_partial_when_one_route_fails(conn):
 
 
 def test_search_budget_enforced(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     result = _run(run_poll(conn, app, _mock(app),
                            settings=Settings(max_searches_per_poll=4),
                            now=NOW, departure_date=D0))
@@ -154,7 +154,7 @@ class _NoQuotes(MockProvider):
 
 
 def test_calendar_only_poll_is_not_success(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     result = _run(run_poll(conn, app, _NoQuotes(), settings=Settings(),
                            now=NOW, departure_date=D0))
     assert result["status"] == "FAILED"          # nothing usable was priced
@@ -202,7 +202,7 @@ class _Misses(FlightProvider):
 
 
 def test_last_misses_make_the_poll_partial(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     prov = _Misses()
     result = _run(run_poll(conn, app, prov, settings=Settings(), now=NOW,
                            departure_date=D0, routes=("HKG",),
@@ -214,7 +214,7 @@ def test_last_misses_make_the_poll_partial(conn):
 def test_rivals_config_replaces_lcc_reference_list(conn):
     """config.yaml rivals: HKG ECONOMY = [TR] only, BUSINESS = []; routes
     without an entry for the cabin keep the LCC reference list."""
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     assert app.rivals["HKG"]["ECONOMY"] == ["TR"]
     assert app.rivals["HKG"]["BUSINESS"] == []
     prov = _Misses()
@@ -232,7 +232,7 @@ def test_rivals_config_replaces_lcc_reference_list(conn):
 def test_full_service_falls_back_to_primary_when_route_missing(conn):
     """A route with no full_service entry prices only the primary carrier
     (plus the rival list), exactly like the pre-full_service behaviour."""
-    app = load_config("config.yaml").model_copy(
+    app = load_config("tests/fixtures/config_3city.yaml").model_copy(
         update={"full_service": {}})
     prov = _Misses()
     _run(run_poll(conn, app, prov, settings=Settings(), now=NOW,
@@ -243,7 +243,7 @@ def test_full_service_falls_back_to_primary_when_route_missing(conn):
 def test_full_service_rivals_merge_dedupes_keeping_order(conn):
     """A code in both the full-service set and the rival list appears once,
     at its first position."""
-    app = load_config("config.yaml").model_copy(update={
+    app = load_config("tests/fixtures/config_3city.yaml").model_copy(update={
         "full_service": {"HKG": ["CX", "TR"]},
     })
     prov = _Misses()
@@ -255,7 +255,7 @@ def test_full_service_rivals_merge_dedupes_keeping_order(conn):
 def test_rivals_falls_back_to_lcc_reference_list(conn):
     """No rivals entry for the route -> lcc_reference_carriers, appended to
     the configured full-service set."""
-    app = load_config("config.yaml").model_copy(update={
+    app = load_config("tests/fixtures/config_3city.yaml").model_copy(update={
         "full_service": {"HKG": ["CX"]}, "rivals": {},
     })
     prov = _Misses()
@@ -286,7 +286,7 @@ class _EmptyThenQuotes(FlightProvider):
 
 
 def test_empty_route_retry_recovers_to_success(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     prov = _EmptyThenQuotes()
     result = _run(run_poll(conn, app, prov, settings=Settings(), now=NOW,
                            departure_date=D0))
@@ -316,7 +316,7 @@ class _AlwaysEmpty(FlightProvider):
 
 
 def test_empty_route_retry_still_empty_keeps_errors(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     prov = _AlwaysEmpty()
     result = _run(run_poll(conn, app, prov, settings=Settings(), now=NOW,
                            departure_date=D0, routes=("HKG",),

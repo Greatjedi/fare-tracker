@@ -62,9 +62,11 @@ def _stats(prices: list[int]) -> dict | None:
     """low/typical/high/suggested/share/n over byDate prices.
 
     suggested = 20th percentile (nearest-rank) rounded to the NEAREST
-    multiple of 10, clamped to at least low (a target below every date
-    would never fire). share = fraction of dates at or under it. n < 10:
-    suggested and share null. No rows: stats null.
+    multiple of 10, unless that rounds BELOW the percentile, in which case
+    the percentile itself (rounding down could fall under a cluster of
+    identical fares: 59 Perth dates at S$611 gave S$610 and a 4% share).
+    It is never below low. share = fraction of dates at or under it.
+    n < 10: suggested and share null. No rows: stats null.
     """
     if not prices:
         return None
@@ -81,7 +83,8 @@ def _stats(prices: list[int]) -> dict | None:
         out["share"] = None
         return out
     p20 = _nearest_rank(s, 0.20)
-    suggested = max(((p20 + 5) // 10) * 10, s[0])
+    rounded = ((p20 + 5) // 10) * 10
+    suggested = rounded if rounded >= p20 else p20
     out["suggested"] = suggested
     out["share"] = round(sum(1 for p in s if p <= suggested) / n, 2)
     return out

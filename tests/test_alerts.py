@@ -24,7 +24,7 @@ def _quote(carrier="CX", price=380, addon=0, route="HKG", cabin="ECONOMY",
 
 def _setup(tmp_path):
     conn = db.get_connection(tmp_path / "t.db")
-    db.init_db(conn, seed_rows(load_config("config.yaml")))
+    db.init_db(conn, seed_rows(load_config("tests/fixtures/config_3city.yaml")))
     th = db.get_thresholds(conn)
     return conn, th
 
@@ -129,7 +129,7 @@ def test_g_notifier_failure_still_records(tmp_path):
                                 D0.isoformat(), D1.isoformat(), 12, 0, 138,
                                 "Nonstop", 440, 80, 0, None, "mock")])
     db.finish_poll_run(conn, prior_run, "SUCCESS")
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     loop = asyncio.new_event_loop()
     try:
         result = loop.run_until_complete(run_poll(

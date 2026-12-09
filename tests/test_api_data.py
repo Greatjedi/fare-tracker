@@ -15,7 +15,7 @@ from app.services.poller import run_poll
 NOW = datetime(2027, 1, 10, 12, 0, 0, tzinfo=timezone.utc)
 D0 = date(2027, 1, 13)
 D1 = date(2027, 1, 25)
-CONFIG = "config.yaml"
+CONFIG = "tests/fixtures/config_3city.yaml"
 
 
 @pytest.fixture()

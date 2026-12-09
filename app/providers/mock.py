@@ -55,7 +55,10 @@ class MockProvider(FlightProvider):
         return self.names.get(code, f"Carrier {code}")
 
     def _price(self, route: str, cabin: Cabin, carrier: str, dep: date) -> int:
-        base = _BASE[(route, cabin)]
+        # Routes beyond the bundled three get a stable made-up baseline.
+        base = _BASE.get((route, cabin)) or (
+            400 + _seed(route) % 600 if cabin == "ECONOMY"
+            else 1800 + _seed(route) % 2200)
         rng = _rng(route, cabin, carrier, dep.isoformat())
         factor = _FSC_FACTORS.get(carrier, 1.15) if carrier not in self.lccs \
             else _LCC_FACTOR
@@ -84,7 +87,8 @@ class MockProvider(FlightProvider):
         self, route: str, cabin: Cabin, departure_date: date, return_date: date,
         airlines: list[str] | None = None,
     ) -> list[FareQuote]:
-        wanted = airlines or [self.primary, *_ROUTE_FSC[route], _ROUTE_LCC[route]]
+        wanted = airlines or [self.primary, *_ROUTE_FSC.get(route, ("SQ",)),
+                                _ROUTE_LCC.get(route, "TR")]
         quotes: list[FareQuote] = []
         for code in wanted:
             dep_rng = _rng(route, cabin, code, departure_date.isoformat())

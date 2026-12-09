@@ -586,7 +586,7 @@ def test_settings_fli_spacing_default_and_env(monkeypatch):
 def test_build_provider_passes_fli_spacing():
     from app.cli import build_provider
     from app.config import Settings, load_config
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     settings = Settings(fli_call_spacing_seconds=2.5)
     fli = build_provider(settings, app, "fli")
     assert fli.call_spacing == 2.5

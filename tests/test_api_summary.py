@@ -9,7 +9,7 @@ from app.api import deps
 from app.config import Settings, load_config, seed_rows
 from app.main import app
 
-CONFIG = "config.yaml"
+CONFIG = "tests/fixtures/config_3city.yaml"
 DEP, RET = "2027-01-13", "2027-01-25"
 
 

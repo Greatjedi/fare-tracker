@@ -9,7 +9,7 @@ from app.api import deps
 from app.config import DestinationInfo, Settings, load_config
 from app.main import app
 
-CONFIG = "config.yaml"
+CONFIG = "tests/fixtures/config_3city.yaml"
 
 
 @pytest.fixture()
@@ -174,6 +174,23 @@ def test_history_suggested_rounds_to_nearest_10_and_clamps_to_low(client):
     assert stats["low"] == 104
     assert stats["suggested"] == 104
     assert stats["share"] == 0.2
+
+
+def test_history_suggested_never_rounds_under_a_price_cluster(client):
+    conn = _conn(client)
+    now = datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)
+    scan = _scan(conn, now)
+    # p20 = 611 sits in a cluster; nearest-10 would be 610 (share 0.1).
+    prices = [582, 611, 611, 611, 611, 700, 720, 750, 800, 900]
+    for i, p in enumerate(prices):
+        dep = (datetime(2027, 1, 1) + timedelta(days=i * 7)).date()
+        ret = dep + timedelta(days=12)
+        _rq(conn, scan, "HKG", "ECONOMY", "CX", "Cathay Pacific",
+            dep.isoformat(), ret.isoformat(), p)
+    conn.close()
+    stats = _body(client)["stats"]
+    assert stats["suggested"] == 611
+    assert stats["share"] == 0.5
 
 
 def test_history_stats_below_ten_dates_nulls_suggested_and_share(client):

@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Cabin = Literal["ECONOMY", "BUSINESS"]
-Route = Literal["HKG", "PVG", "TYO"]
+Route = str  # any destination code from config.yaml
 
 
 class FareQuote(BaseModel):

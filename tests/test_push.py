@@ -21,7 +21,7 @@ from app.config import Settings, load_config
 from app.main import app
 from app.services import push as push_svc
 
-CONFIG = "config.yaml"
+CONFIG = "tests/fixtures/config_3city.yaml"
 EP = "https://fcm.googleapis.com/wp/token-abc123"
 KEYS = {"p256dh": "BFm-SomeValidP256dhKeyAaaaaaaaaaaaaaaaaaaaaaaa",
         "auth": "server-auth-secret"}

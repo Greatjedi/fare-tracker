@@ -63,6 +63,11 @@ banner. `primary_carrier` and `tracked_carriers` name the airlines you care
 about; the bundled `config.yaml` is a worked SIN example you can replace
 wholesale.
 
+Adding a city later: add it to `destinations`, `full_service`, `rivals` and
+`thresholds`, restart, then price just that city instead of waiting for the
+next daily check — `python -m app.cli poll --once --routes PER`, then
+`python -m app.cli scan-range --routes PER` (one at a time).
+
 ## Targets, price history and alerts
 
 **Targets.** Set your own target per destination in the page (the target

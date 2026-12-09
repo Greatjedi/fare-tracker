@@ -37,7 +37,7 @@ def _run(coro):
 @pytest.fixture()
 def conn(tmp_path):
     c = db.get_connection(tmp_path / "t.db")
-    db.init_db(c, seed_rows(load_config("config.yaml")))
+    db.init_db(c, seed_rows(load_config("tests/fixtures/config_3city.yaml")))
     yield c
     c.close()
 
@@ -178,7 +178,7 @@ def test_fallback_reraises_rate_limited_and_keeps_primary():
 def test_run_poll_resets_fallback_between_polls(conn):
     """The app builds ONE provider at startup; run_poll must reset() it or a
     recovered primary stays benched forever."""
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     primary = _Stub("skiplaggedish", fail_times=99, cal_fail_times=99)  # down poll #1
     fb = FallbackProvider(primary, _Stub("fli"))
     r1 = _run(run_poll(conn, app, fb, settings=Settings(), now=NOW,
@@ -206,7 +206,7 @@ def test_run_poll_resets_fallback_between_polls(conn):
 # --------------------------------------- 2) calendar failure spares the route --
 
 def test_calendar_failure_does_not_kill_the_route(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     p = _Stub("stub", cal_fail_times=99)  # calendar always down, fares fine
     result = _run(run_poll(conn, app, p, settings=Settings(), now=NOW,
                            departure_date=D0, routes=("HKG",),
@@ -293,7 +293,7 @@ def test_provider_switch_neither_fires_nor_masks_a_drop(tmp_path):
     """Prior run: skiplagged CX 1000. New run: fli CX 800. The S$200 'drop'
     is a price-basis change, not a promo: no PROMO_DROP may fire."""
     conn = db.get_connection(tmp_path / "t.db")
-    db.init_db(conn, seed_rows(load_config("config.yaml")))
+    db.init_db(conn, seed_rows(load_config("tests/fixtures/config_3city.yaml")))
     th = db.get_thresholds(conn)
     prior = db.insert_poll_run(conn)
     db.insert_snapshots(conn, [(prior, "2027-01-10T04:00:00Z", "HKG", "SIN",
@@ -309,7 +309,7 @@ def test_provider_switch_neither_fires_nor_masks_a_drop(tmp_path):
 
 def test_same_provider_drop_still_fires(tmp_path):
     conn = db.get_connection(tmp_path / "t.db")
-    db.init_db(conn, seed_rows(load_config("config.yaml")))
+    db.init_db(conn, seed_rows(load_config("tests/fixtures/config_3city.yaml")))
     th = db.get_thresholds(conn)
     prior = db.insert_poll_run(conn)
     db.insert_snapshots(conn, [(prior, "2027-01-10T04:00:00Z", "HKG", "SIN",
@@ -328,7 +328,7 @@ def test_same_provider_drop_still_fires(tmp_path):
 # ------------------------- 6) skiplagged BUSINESS calendar is the economy curve --
 
 def test_business_skiplagged_calendar_points_are_not_stored(conn):
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     # A provider that answers calendars as skiplagged would: cabin-blind,
     # provider tagged "skiplagged". Fares are fine.
     p = _Stub("auto", cal_provider="skiplagged")

@@ -70,6 +70,14 @@ data sources.
 
 Verify: `python3 -c "import yaml,sys; d=yaml.safe_load(open('config.yaml')); print(sorted(d['destinations']))"` prints the destination codes.
 
+**Adding a city later** (the human asks for one more destination): add it to
+`destinations`, `full_service`, `rivals` and `thresholds` (plus any new
+carrier under `carriers:`), restart (`docker compose restart fare-tracker`,
+which also creates the new city's default targets), then price just that city
+instead of waiting for the next daily check, one command at a time:
+`docker compose exec fare-tracker python -m app.cli poll --once --routes PER`
+then `... scan-range --routes PER`. The other cities keep their data.
+
 ## 5. Photos (optional — skip for a plain setup)
 
 Source CC-licensed photos from Wikimedia Commons (search

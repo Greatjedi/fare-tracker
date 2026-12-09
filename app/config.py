@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, RootModel, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .models import BaggageProfile, CarrierConfig, Threshold
@@ -88,15 +88,13 @@ class Settings(BaseSettings):
         return "0 9,15,21 * * *"
 
 
-class Thresholds(BaseModel):
-    HKG: dict[str, dict[str, int]]
-    PVG: dict[str, dict[str, int]]
-    TYO: dict[str, dict[str, int]]
+class Thresholds(RootModel[dict[str, dict[str, dict[str, int]]]]):
+    """route -> cabin -> {target_price_sgd, min_drop_sgd}, any routes."""
 
     def all(self) -> list[Threshold]:
         out: list[Threshold] = []
-        for route in ("HKG", "PVG", "TYO"):
-            for cabin, vals in getattr(self, route).items():
+        for route, cabins in self.root.items():
+            for cabin, vals in cabins.items():
                 out.append(Threshold(
                     route=route, cabin=cabin.upper(),
                     target_price_sgd=vals["target_price_sgd"],

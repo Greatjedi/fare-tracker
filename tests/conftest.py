@@ -16,3 +16,11 @@ def _no_env_file(monkeypatch):
         Settings, "model_config",
         {**Settings.model_config, "env_file": None})
     yield
+
+
+@pytest.fixture(autouse=True)
+def _three_city_config(monkeypatch):
+    """The app's default config for tests is the frozen three-city copy, so
+    the shipped config.yaml can gain cities without breaking expectations."""
+    monkeypatch.setenv("CONFIG_PATH", "tests/fixtures/config_3city.yaml")
+    yield

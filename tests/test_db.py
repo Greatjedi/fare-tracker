@@ -14,7 +14,7 @@ TABLES = {"poll_runs", "fare_snapshots", "threshold_config", "alert_history"}
 @pytest.fixture()
 def conn(tmp_path):
     c = db.get_connection(tmp_path / "fares.db")
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     db.init_db(c, seed_rows(app))
     yield c
     c.close()
@@ -50,7 +50,7 @@ def test_seed_never_overwrites_user_values(conn):
     conn.execute("UPDATE threshold_config SET target_price_sgd=111"
                  " WHERE route='HKG' AND cabin='ECONOMY'")
     conn.commit()
-    app = load_config("config.yaml")
+    app = load_config("tests/fixtures/config_3city.yaml")
     db.init_db(conn, seed_rows(app))  # re-seed on "first run" of next boot
     row = conn.execute("SELECT target_price_sgd FROM threshold_config"
                        " WHERE route='HKG' AND cabin='ECONOMY'").fetchone()

@@ -90,11 +90,12 @@ async def run_poll(
     notifiers: list[Notifier] | None = None,
     now: datetime | None = None,
     departure_date: date | None = None,
-    routes: tuple[str, ...] = ("HKG", "PVG", "TYO"),
+    routes: tuple[str, ...] | None = None,
     cabins: tuple[Cabin, ...] = CABINS,
     stay_days: int = 12,
     run_id: int | None = None,
 ) -> dict:
+    routes = tuple(routes) if routes else tuple(app.destinations)
     settings = settings or Settings()
     notifiers = notifiers or []
     # The app builds ONE provider at startup, so a fallback wrapper must

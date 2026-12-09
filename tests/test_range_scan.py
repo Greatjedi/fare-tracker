@@ -15,14 +15,14 @@ TODAY = date(2026, 12, 8)
 @pytest.fixture()
 def conn(tmp_path):
     c = db.get_connection(tmp_path / "t.db")
-    db.init_db(c, seed_rows(load_config("config.yaml")))
+    db.init_db(c, seed_rows(load_config("tests/fixtures/config_3city.yaml")))
     yield c
     c.close()
 
 
 def _one_route_config():
     """HKG only, one carrier, one cabin-relevant config: 1 x 2 x 1 x 5 calls."""
-    return load_config("config.yaml").model_copy(update={
+    return load_config("tests/fixtures/config_3city.yaml").model_copy(update={
         "destinations": {"HKG": ["HKG"]},
         "full_service": {"HKG": ["CX"]},
     })
@@ -155,7 +155,7 @@ def test_all_calls_failing_is_failed(conn):
 
 
 def test_unknown_carrier_falls_back_to_code_as_name(conn):
-    cfg = load_config("config.yaml").model_copy(update={
+    cfg = load_config("tests/fixtures/config_3city.yaml").model_copy(update={
         "destinations": {"HKG": ["HKG"]},
         "full_service": {"HKG": ["XX"]},  # not in config carriers
     })
@@ -169,7 +169,7 @@ def test_unknown_carrier_falls_back_to_code_as_name(conn):
 
 
 def test_primary_carrier_when_route_missing_from_full_service(conn):
-    cfg = load_config("config.yaml").model_copy(update={
+    cfg = load_config("tests/fixtures/config_3city.yaml").model_copy(update={
         "destinations": {"HKG": ["HKG"]}, "full_service": {},
     })
     fake = _FakeFli()

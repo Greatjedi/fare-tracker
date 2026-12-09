@@ -33,9 +33,16 @@ destinations:
     thumb: photos/tyo-s.jpg
     photo_alt: Neon signs in Shinjuku, Tokyo, at blue hour
     photo_credit: "Basile Morin, CC BY-SA 4.0"
+  PER:
+    name: Perth
+    airports: [PER]
+    photo: photos/per.jpg
+    thumb: photos/per-s.jpg
+    photo_alt: Elizabeth Quay Bridge and the Perth skyline at night
+    photo_credit: "Dietmar Rabich, CC BY-SA 4.0"
 
 primary_carrier: CX
-tracked_carriers: [CX, SQ, JL, NH, MU, HO, MH, CZ, HU, PR, KE]
+tracked_carriers: [CX, SQ, JL, NH, MU, HO, MH, CZ, HU, PR, KE, QF]
 lcc_reference_carriers: [TR, ZG, "9C"]
 
 # Per-route rival carriers (route -> cabin -> codes). An entry replaces
@@ -44,6 +51,7 @@ rivals:
   HKG: {ECONOMY: [TR], BUSINESS: []}
   PVG: {ECONOMY: [TR, "9C"], BUSINESS: []}
   TYO: {ECONOMY: [TR, ZG], BUSINESS: [ZG]}
+  PER: {ECONOMY: [TR], BUSINESS: []}
 
 # Per-route full-service carriers to price (route -> codes). Replaces
 # primary_carrier as the full-service search set; a route with no entry
@@ -52,6 +60,7 @@ full_service:
   HKG: [CX, SQ]
   PVG: [SQ, MU, HO, CX]
   TYO: [SQ, JL, NH, CX]
+  PER: [SQ, QF, MH]
 
 carriers:
   - code: CX
@@ -175,6 +184,17 @@ carriers:
       seat_selection_included: false
       meal_included: true
       verified: true
+  - code: QF
+    name: Qantas
+    is_full_service: true
+    baggage:
+      cabin_kg: 7
+      checked_included: 1
+      checked_kg: 30          # Qantas international economy, Asia (not Americas)
+      extra_bag_fee_sgd_per_leg: 0
+      seat_selection_included: false
+      meal_included: true
+      verified: true
   - code: TR
     name: Scoot
     is_full_service: false
@@ -224,6 +244,9 @@ thresholds:
   TYO:
     ECONOMY:  {target_price_sgd: 750, min_drop_sgd: 15}
     BUSINESS: {target_price_sgd: 3000, min_drop_sgd: 50}
+  PER:
+    ECONOMY:  {target_price_sgd: 620, min_drop_sgd: 15}
+    BUSINESS: {target_price_sgd: 2300, min_drop_sgd: 50}
 
 # Per-route strategy prose for the dashboard panel.
 # Placeholders until verified — Build B surfaces these via GET /api/dashboard.
@@ -239,6 +262,10 @@ strategy:
   TYO: >-
     Cathay flies nonstop to NRT/HND. ZIPAIR is the budget reference and charges
     separately for checked bags and seat selection.
+  PER: >-
+    Singapore Airlines and Qantas fly nonstop (about five hours), and
+    Malaysia Airlines connects via Kuala Lumpur. Scoot is the budget
+    reference on the nonstop and charges separately for checked bags.
 
 # Fare brands shown in the dashboard panel. Baggage and lounge details are a
 # config-declared summary, not a live feed: verify against the airline page

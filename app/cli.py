@@ -73,13 +73,24 @@ def cmd_init_db(args: argparse.Namespace) -> None:
                       "thresholds_seeded": n}))
 
 
+def _pick_routes(app, wanted: list[str] | None) -> tuple[str, ...]:
+    """Requested destination codes (validated against config.yaml), else all."""
+    if not wanted:
+        return tuple(app.destinations)
+    unknown = [r for r in wanted if r not in app.destinations]
+    if unknown:
+        raise SystemExit(f"unknown route(s) {unknown}; config.yaml has "
+                         f"{list(app.destinations)}")
+    return tuple(wanted)
+
+
 def cmd_poll(args: argparse.Namespace) -> None:
     logging.basicConfig(level=logging.INFO)
     settings = Settings()
     app = load_config(args.config)
     provider = build_provider(settings, app, args.provider)
     notifiers = [] if args.dry_run else build_notifiers(settings)
-    routes = tuple(args.routes) if args.routes else ("HKG", "PVG", "TYO")
+    routes = _pick_routes(app, args.routes)
     cabins = tuple(args.cabin) if args.cabin else ("ECONOMY", "BUSINESS")
     dep = date.fromisoformat(args.departure) if args.departure else None
     conn = db.get_connection(settings.database_path)
@@ -104,6 +115,12 @@ def cmd_scan_range(args: argparse.Namespace) -> None:
     logging.basicConfig(level=logging.INFO)
     settings = Settings()
     app = load_config(args.config)
+    routes = _pick_routes(app, args.routes)
+    if routes != tuple(app.destinations):
+        # e.g. a newly added city: scan just it. Readers pick the newest scan
+        # per route, so the other cities keep their last full scan.
+        app = app.model_copy(update={
+            "destinations": {r: app.destinations[r] for r in routes}})
     provider = build_provider(settings, app, "fli")
     conn = db.get_connection(settings.database_path)
     db.init_db(conn)  # idempotent: creates range_* tables on an older DB
@@ -125,7 +142,7 @@ def main(argv: list[str] | None = None) -> None:
                    help="default: $FLIGHT_PROVIDER or mock")
     q.add_argument("--once", action="store_true",
                    help="one-shot (the only mode in Build A)")
-    q.add_argument("--routes", nargs="+", choices=["HKG", "PVG", "TYO"])
+    q.add_argument("--routes", nargs="+", help="destination codes from config.yaml (default: all)")
     q.add_argument("--cabin", nargs="+", choices=sorted(CABIN_VALUES))
     q.add_argument("--departure", default=None, help="YYYY-MM-DD")
     q.add_argument("--dry-run", action="store_true",
@@ -136,6 +153,8 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("scan-range",
                        help="one whole-range full-service scan (~10 months)")
     s.add_argument("--stay-days", type=int, default=12)
+    s.add_argument("--routes", nargs="+",
+                   help="destination codes from config.yaml (default: all)")
     s.add_argument("--config", default=default_config_path())
     s.set_defaults(func=cmd_scan_range)
 
