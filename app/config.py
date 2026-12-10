@@ -119,7 +119,7 @@ class RangeScanConfig(BaseModel):
     max_stops: int = 1           # per direction, 0..2
     identify_cheapest: int = 3   # dates per route+cabin to name (0..10)
     # FT-J8 Run C: prefer the nonstop fare unless the one-stop-or-better
-    # fare saves at least BOTH thresholds (Samuel, 2026-12-10).
+    # fare saves at least BOTH thresholds (owner decision, 2026-12-10).
     prefer_nonstop: bool = True
     nonstop_min_saving_sgd: int = 50   # one-stop must be >= this much cheaper
     nonstop_min_saving_pct: int = 10   # ...AND >= this % cheaper of nonstop
