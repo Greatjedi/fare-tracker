@@ -21,6 +21,11 @@ _FSC_FACTORS = {"CX": 1.0, "SQ": 1.12, "KE": 1.18, "JL": 1.22, "NH": 1.25}
 _LCC_FACTOR = 0.68
 _ROUTE_FSC = {"HKG": ("SQ", "KE"), "PVG": ("MU", "SQ"), "TYO": ("JL", "NH")}
 _ROUTE_LCC = {"HKG": "TR", "PVG": "TR", "TYO": "ZG"}
+# Pseudo-airlines the all-airlines grid (FT-J8) prices over; the cheapest
+# non-excluded one names the date in identify().
+_ANY_CARRIERS = ("CX", "SQ", "KE", "TR", "ZG", "3K")
+_VIA_AIRPORTS = {"CX": "HKG", "SQ": "BKK", "KE": "ICN", "TR": "PEN",
+                 "ZG": "KIX", "3K": "KUL"}
 
 
 def _seed(*parts: str) -> int:
@@ -82,6 +87,48 @@ class MockProvider(FlightProvider):
                 provider=self.name,
             ))
         return out
+
+    def _any_carriers(self, exclude: list[str]) -> list[str]:
+        excl = {str(c).strip().upper() for c in (exclude or [])}
+        return [c for c in _ANY_CARRIERS if c.upper() not in excl] \
+            or ["CX"]
+
+    async def fetch_range_any(
+        self, route: str, cabin: Cabin, start: date, end: date,
+        stay_days: int, exclude: list[str], max_stops: int,
+    ) -> list[tuple[date, date, int]]:
+        """Per date: min over the seeded pseudo-airlines, never one from
+        `exclude` (deterministic, offline)."""
+        carriers = self._any_carriers(exclude)
+        out: list[tuple[date, date, int]] = []
+        dep = start
+        while dep <= end:
+            best = min((self._price(route, cabin, code, dep) for code in carriers),
+                       key=lambda p: p)
+            out.append((dep, dep + timedelta(days=stay_days), best))
+            dep += timedelta(days=1)
+        return out
+
+    async def identify(
+        self, route: str, cabin: Cabin, dep: date, ret: date,
+        exclude: list[str], max_stops: int,
+        target_price: int | None = None,
+    ) -> dict | None:
+        """The pseudo-airline that produced that date's min in
+        fetch_range_any; stops 0 or 1 (deterministic seed), with a via
+        airport when not nonstop. `target_price` is accepted and ignored:
+        the mock's fare always matches the grid price exactly."""
+        carriers = self._any_carriers(exclude)
+        code = min(carriers, key=lambda c: self._price(route, cabin, c, dep))
+        stops = 1 if _seed(route, cabin, code, dep.isoformat()) % 2 else 0
+        via = _VIA_AIRPORTS.get(code, "KUL") if stops else None
+        return {
+            "code": code,
+            "name": self._name(code),
+            "stops": stops,
+            "via": via,
+            "price": self._price(route, cabin, code, dep),
+        }
 
     async def fetch_route_fares(
         self, route: str, cabin: Cabin, departure_date: date, return_date: date,

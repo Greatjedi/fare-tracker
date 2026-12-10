@@ -62,6 +62,29 @@ full_service:
   TYO: [SQ, JL, NH, CX]
   PER: [SQ, QF, MH]
 
+# Range scan. all_airlines = one date-grid search per window across every
+# airline except the budget ones below (at most max_stops stops each way),
+# then name the airline for the cheapest few dates. per_carrier = the old
+# one-search-per-full_service-airline scan.
+range_scan:
+  mode: all_airlines
+  max_stops: 1
+  identify_cheapest: 3
+  # Prefer the nonstop fare unless the one-stop-or-better fare is at least
+  # both nonstop_min_saving_sgd AND nonstop_min_saving_pct % cheaper.
+  prefer_nonstop: true
+  nonstop_min_saving_sgd: 50
+  nonstop_min_saving_pct: 10
+  # Empty/failed grid windows are re-run in extra passes (with a pause
+  # before each) before the scan gives up on them.
+  empty_retry_passes: 2
+  empty_retry_pause_s: 60
+
+# Budget airlines left out of the all-airlines scan (plus every carrier
+# above with is_full_service: false). Codes fli does not know are skipped.
+budget_carriers: [TR, 3K, AK, D7, FD, XJ, Z2, QZ, DJ, VJ, 5J, DG, ZG, "9C",
+  UO, IT, JQ, GK, MM, 7C, TW, LJ, BX, ZE, RS, OD, ID, JT, SL, DD, HB, 6J, BC]
+
 carriers:
   - code: CX
     name: Cathay Pacific

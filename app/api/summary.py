@@ -193,9 +193,31 @@ def _low30(conn: sqlite3.Connection, route: str, cabin: str, provider: str,
     return None if row["low"] is None else int(row["low"])
 
 
+def _alt_for(price: int, stops: int | None, nonstop_price: int | None,
+             any_price: int | None) -> dict | None:
+    """The cheaper alternative fare for a winning range_quotes row
+    (FT-J8 Run D), shared by summary bestAhead and history byDate.
+
+    - chosen nonstop (`stops == 0`) and the any-stop grid is cheaper:
+      {"price": any_price, "stops": "1+"}
+    - chosen one-stop-or-unknown (`stops` NULL or >= 1) and a nonstop
+      grid price exists: {"price": nonstop_price, "stops": 0}
+    - otherwise null (old-schema rows read None everywhere -> null).
+    """
+    if stops == 0 and any_price is not None and any_price < price:
+        return {"price": int(any_price), "stops": "1+"}
+    if stops != 0 and nonstop_price is not None:
+        return {"price": int(nonstop_price), "stops": 0}
+    return None
+
+
 def _best_ahead(conn: sqlite3.Connection, route: str, cabin: str) -> dict | None:
     """Cheapest range_quotes row for route+cabin from the newest range scan
-    that has rows for that pair (any carrier). None when there are none."""
+    that has rows for that pair (any carrier). Ties at the minimum price
+    prefer a labelled row (carrier_code <> 'ANY') over "ANY". None when
+    there are none. nonstop_price/any_price ride along defensively (None
+    when the columns are absent or NULL); `_public_ahead` turns them into
+    the public `alt` object."""
     scan = conn.execute(
         "SELECT scan_id FROM range_quotes WHERE route=? AND cabin=?"
         " ORDER BY scan_id DESC LIMIT 1", (route, cabin)).fetchone()
@@ -203,13 +225,24 @@ def _best_ahead(conn: sqlite3.Connection, route: str, cabin: str) -> dict | None
         return None
     row = conn.execute(
         "SELECT * FROM range_quotes WHERE scan_id=? AND route=? AND cabin=?"
-        " ORDER BY price_sgd, id DESC LIMIT 1",
+        " ORDER BY price_sgd, (carrier_code = 'ANY'), id DESC LIMIT 1",
         (scan["scan_id"], route, cabin)).fetchone()
     if row is None:
         return None
+    keys = row.keys()  # old databases may lack the FT-J8/Run C columns
+
+    def _opt(name: str) -> int | None:
+        if name not in keys or row[name] is None:
+            return None
+        return int(row[name])
+
     return {"code": row["carrier_code"], "name": row["carrier_name"],
             "price": int(row["price_sgd"]),
-            "departure": row["departure_date"], "return": row["return_date"]}
+            "departure": row["departure_date"], "return": row["return_date"],
+            "stops": row["stops"] if "stops" in keys else None,
+            "via": row["via"] if "via" in keys else None,
+            "nonstop_price": _opt("nonstop_price"),
+            "any_price": _opt("any_price")}
 
 
 def _range_checked_at(conn: sqlite3.Connection) -> str | None:
@@ -285,16 +318,23 @@ def _ahead_or_now(ahead: dict | None, price_row, price: int | None) -> dict | No
         return ahead
     return {"code": price_row["carrier_code"], "name": price_row["carrier_name"],
             "price": price, "departure": price_row["departure_date"],
-            "return": price_row["return_date"]}
+            "return": price_row["return_date"],
+            "stops": None, "via": None}
 
 
 def _public_ahead(ahead: dict | None) -> dict | None:
-    """The public bestAhead shape: exactly the five display keys (provider and
-    captured_at ride along inside `_alert_price` for the push sender)."""
+    """The public bestAhead shape: exactly the eight display keys (provider
+    and captured_at ride along inside `_alert_price` for the push sender).
+    `alt` is the cheaper alternative fare object or null (`_alt_for`); the
+    near-date winner from `_ahead_or_now` carries no grid prices, so its
+    alt is always null."""
     if ahead is None:
         return None
-    return {k: ahead[k] for k in ("code", "name", "price", "departure",
-                                  "return")}
+    return {**{k: ahead[k] for k in ("code", "name", "price", "departure",
+                                     "return", "stops", "via")},
+            "alt": _alt_for(ahead["price"], ahead["stops"],
+                            ahead.get("nonstop_price"),
+                            ahead.get("any_price"))}
 
 
 def _alert_price(conn: sqlite3.Connection, route: str,
@@ -304,8 +344,10 @@ def _alert_price(conn: sqlite3.Connection, route: str,
     the same value the page shows (`_ahead_or_now` over the 10-month scan and
     the near-date fare), never a second copy of the SQL.
 
-    Returns {code, name, price, departure, return, provider, captured_at}
-    where provider/captured_at describe the row that won: the range scan
+    Returns {code, name, price, departure, return, stops, via, provider,
+    captured_at}. stops/via describe the winning row's connection (None
+    for nonstop, unlabelled or near-date rows); provider/captured_at
+    describe the row that won: the range scan
     (completed_at, else started_at) when the scan wins, otherwise the
     near-date snapshot row. None when there is no range scan yet (same rule
     as `bestAhead`: no scan = say nothing about the 10-month range).

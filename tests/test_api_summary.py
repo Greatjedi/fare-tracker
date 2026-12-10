@@ -1,4 +1,5 @@
 """GET /api/summary — verdicts, staleness, week notes, rivals, low30."""
+import sqlite3
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -6,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app import db
 from app.api import deps
+from app.api.summary import _best_ahead, _public_ahead
 from app.config import Settings, load_config, seed_rows
 from app.main import app
 
@@ -450,7 +452,8 @@ def test_summary_best_ahead_cheapest_across_carriers_newest_scan(client):
     assert body["rangeCheckedAt"] == _ts(now)
     best = _entry(body, "ECONOMY", "HKG")["bestAhead"]
     assert best == {"code": "CX", "name": "Cathay Pacific", "price": 450,
-                    "departure": "2027-08-01", "return": "2027-08-13"}
+                    "departure": "2027-08-01", "return": "2027-08-13",
+                    "stops": None, "via": None, "alt": None}
 
 
 def test_summary_best_ahead_per_route_cabin_from_own_scan(client):
@@ -521,4 +524,128 @@ def test_summary_best_ahead_uses_near_fare_when_cheaper_than_scan(client):
     conn.close()
     best = _entry(_body(client), "BUSINESS", "PVG")["bestAhead"]
     assert best == {"code": "HO", "name": "Juneyao Airlines", "price": 2300,
-                    "departure": DEP, "return": RET}
+                    "departure": DEP, "return": RET,
+                    "stops": None, "via": None, "alt": None}
+
+
+def test_summary_best_ahead_carries_stops_and_via_from_labelled_row(client):
+    """FT-J8: a labelled all-airlines row exposes stops and via in bestAhead."""
+    conn = _conn(client)
+    now = _now()
+    run = _run(conn, now)
+    _snap(conn, run, now, "HKG", "ECONOMY", "CX", "Cathay Pacific", 500)
+    scan = _scan(conn, now)
+    db.insert_range_quotes_any(conn, [(scan, _ts(now), "HKG", "ECONOMY",
+                                       "CZ", "China Southern Airlines",
+                                       "2027-05-04", "2027-05-16", 420,
+                                       "fli", 1, "CAN")])
+    conn.close()
+    best = _entry(_body(client), "ECONOMY", "HKG")["bestAhead"]
+    assert best == {"code": "CZ", "name": "China Southern Airlines",
+                    "price": 420, "departure": "2027-05-04",
+                    "return": "2027-05-16", "stops": 1, "via": "CAN",
+                    "alt": None}
+
+
+def test_best_ahead_old_schema_without_stops_via_columns(tmp_path):
+    """An old database whose range_quotes lacks the FT-J8 columns still
+    reads as stops/via None (defensive column check)."""
+    db_path = tmp_path / "old.db"
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    conn.execute(
+        "CREATE TABLE range_quotes (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " scan_id INTEGER, captured_at TEXT, route TEXT, cabin TEXT,"
+        " carrier_code TEXT, carrier_name TEXT, departure_date TEXT,"
+        " return_date TEXT, price_sgd INTEGER, provider TEXT)")
+    conn.execute(
+        "INSERT INTO range_quotes (scan_id, captured_at, route, cabin,"
+        " carrier_code, carrier_name, departure_date, return_date,"
+        " price_sgd, provider) VALUES (1, 'x', 'HKG', 'ECONOMY', 'ANY',"
+        " 'Full-service airline', '2027-05-04', '2027-05-16', 420, 'fli')")
+    conn.commit()
+    ahead = _best_ahead(conn, "HKG", "ECONOMY")
+    assert ahead["stops"] is None and ahead["via"] is None
+    assert ahead["code"] == "ANY" and ahead["price"] == 420
+    # no grid prices at all -> no alt (defensive column check)
+    assert _public_ahead(ahead)["alt"] is None
+    conn.close()
+
+
+# ------------------------------------------------- alt (Run D) -------------
+
+
+def _rq_any(conn, scan, route, cabin, code, name, dep, ret, price,
+            stops, via, nonstop_price, any_price):
+    """A Run-C 14-tuple range_quotes row (grid prices included)."""
+    db.insert_range_quotes_any(conn, [(scan, _ts(_now()), route, cabin,
+                                       code, name, dep, ret, price, "fli",
+                                       stops, via, nonstop_price,
+                                       any_price)])
+
+
+def test_summary_best_ahead_alt_one_stop_when_nonstop_chosen(client):
+    """Nonstop chosen (stops 0) and the any-grid is cheaper: alt points
+    at the one-stop fare."""
+    conn = _conn(client)
+    now = _now()
+    run = _run(conn, now)
+    _snap(conn, run, now, "HKG", "ECONOMY", "CX", "Cathay Pacific", 900)
+    scan = _scan(conn, now)
+    _rq_any(conn, scan, "HKG", "ECONOMY", "CZ", "China Southern Airlines",
+            "2027-05-04", "2027-05-16", 500, 0, None, 500, 470)
+    conn.close()
+    best = _entry(_body(client), "ECONOMY", "HKG")["bestAhead"]
+    assert set(best) == {"code", "name", "price", "departure", "return",
+                         "stops", "via", "alt"}
+    assert best["alt"] == {"price": 470, "stops": "1+"}
+
+
+def test_summary_best_ahead_alt_nonstop_when_one_stop_chosen(client):
+    """A one-stop fare was chosen (stops NULL or 1) and a nonstop grid
+    price exists: alt points at the nonstop fare."""
+    conn = _conn(client)
+    now = _now()
+    run = _run(conn, now)
+    _snap(conn, run, now, "HKG", "ECONOMY", "CX", "Cathay Pacific", 900)
+    scan = _scan(conn, now)
+    # unlabelled one-stop row (stops NULL) with a cheaper nonstop grid
+    _rq_any(conn, scan, "HKG", "ECONOMY", "ANY", "Full-service airline",
+            "2027-05-04", "2027-05-16", 470, None, None, 445, 470)
+    conn.close()
+    best = _entry(_body(client), "ECONOMY", "HKG")["bestAhead"]
+    assert best["alt"] == {"price": 445, "stops": 0}
+
+    conn = _conn(client)
+    scan2 = _scan(conn, now)
+    # a labelled one-stop row behaves the same
+    _rq_any(conn, scan2, "HKG", "ECONOMY", "CZ", "China Southern Airlines",
+            "2027-05-04", "2027-05-16", 470, 1, "CAN", 445, 470)
+    conn.close()
+    best = _entry(_body(client), "ECONOMY", "HKG")["bestAhead"]
+    assert best["alt"] == {"price": 445, "stops": 0}
+
+
+def test_summary_best_ahead_alt_null_without_cheaper_alternative(client):
+    """alt is null when the grids offer nothing cheaper: nonstop chosen
+    with any_price >= price or missing, or no grid prices at all."""
+    conn = _conn(client)
+    now = _now()
+    run = _run(conn, now)
+    _snap(conn, run, now, "HKG", "ECONOMY", "CX", "Cathay Pacific", 900)
+    scan = _scan(conn, now)
+    # nonstop chosen, any grid not cheaper (equal) -> null
+    _rq_any(conn, scan, "HKG", "ECONOMY", "SQ", "Singapore Airlines",
+            "2027-05-04", "2027-05-16", 500, 0, None, 500, 500)
+    conn.close()
+    best = _entry(_body(client), "ECONOMY", "HKG")["bestAhead"]
+    assert best["price"] == 500 and best["alt"] is None
+
+    # an unlabelled row with no grid prices (old-style ANY row) -> null
+    conn = _conn(client)
+    scan3 = _scan(conn, now)
+    _rq(conn, scan3, "HKG", "ECONOMY", "ANY", "Full-service airline",
+        "2027-05-04", "2027-05-16", 420)
+    conn.close()
+    best = _entry(_body(client), "ECONOMY", "HKG")["bestAhead"]
+    assert best["stops"] is None and best["alt"] is None

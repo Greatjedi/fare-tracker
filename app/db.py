@@ -100,7 +100,11 @@ CREATE TABLE IF NOT EXISTS range_quotes (
     departure_date TEXT NOT NULL,
     return_date TEXT NOT NULL,
     price_sgd INTEGER NOT NULL,
-    provider TEXT NOT NULL
+    provider TEXT NOT NULL,
+    stops INTEGER,
+    via TEXT,
+    nonstop_price INTEGER,
+    any_price INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_range_quotes_lookup
@@ -150,6 +154,7 @@ def get_connection(db_path: Path = DB_PATH_DEFAULT) -> sqlite3.Connection:
 
 def init_db(conn: sqlite3.Connection, seed_thresholds: list[tuple] | None = None) -> None:
     conn.executescript(SCHEMA)
+    _migrate_range_quotes(conn)
     if seed_thresholds:
         for route, cabin, target, min_drop in seed_thresholds:
             conn.execute(
@@ -159,6 +164,17 @@ def init_db(conn: sqlite3.Connection, seed_thresholds: list[tuple] | None = None
                 (route, cabin, target, min_drop, utcnow_iso()),
             )
     conn.commit()
+
+
+def _migrate_range_quotes(conn: sqlite3.Connection) -> None:
+    """Add the FT-J8 stops/via/nonstop_price/any_price columns to
+    range_quotes when missing (old databases); idempotent, so init_db may
+    run any number of times."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(range_quotes)")}
+    for col, decl in (("stops", "INTEGER"), ("via", "TEXT"),
+                      ("nonstop_price", "INTEGER"), ("any_price", "INTEGER")):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE range_quotes ADD COLUMN {col} {decl}")
 
 
 # ---------------------------------------------------------------- helpers --
@@ -238,6 +254,45 @@ def insert_range_quotes(conn: sqlite3.Connection, rows: list[tuple]) -> int:
     )
     conn.commit()
     return len(rows)
+
+
+def insert_range_quotes_any(conn: sqlite3.Connection, rows: list[tuple]) -> int:
+    """All-airlines scan rows (FT-J8): the 10 insert_range_quotes fields
+    plus optional stops, via, nonstop_price and any_price — 12-tuples
+    (Run A shape, stops/via) or 14-tuples (Run C adds the two grid
+    prices)."""
+    if not rows:
+        return 0
+    cols = ["scan_id", "captured_at", "route", "cabin", "carrier_code",
+            "carrier_name", "departure_date", "return_date", "price_sgd",
+            "provider", "stops", "via"]
+    width = len(rows[0])
+    if width == 14:
+        cols += ["nonstop_price", "any_price"]
+    elif width != 12:
+        raise ValueError(f"range quote tuple must be 12 or 14 long, got {width}")
+    conn.executemany(
+        "INSERT INTO range_quotes (" + ",".join(cols) + ")"
+        " VALUES (" + ",".join("?" * len(cols)) + ")", rows)
+    conn.commit()
+    return len(rows)
+
+
+def label_range_quote(
+        conn: sqlite3.Connection, scan_id: int, route: str, cabin: str,
+        departure_date: str, code: str, name: str,
+        stops: int | None, via: str | None) -> int:
+    """Stamp the identified airline onto every row of scan/route/cabin/
+    departure_date. Never touches price_sgd — the grid price is the
+    truth. Returns the number of rows updated."""
+    cur = conn.execute(
+        "UPDATE range_quotes SET carrier_code=?, carrier_name=?,"
+        " stops=?, via=? WHERE scan_id=? AND route=? AND cabin=?"
+        " AND departure_date=?",
+        (code, name, stops, via, scan_id, route, cabin, departure_date),
+    )
+    conn.commit()
+    return cur.rowcount
 
 
 def range_scan_with_rows(

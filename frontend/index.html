@@ -393,6 +393,10 @@ const pos = (p,t) => Math.max(4, Math.min(96, 50 + ((p - t) / t) / 0.2 * 50));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = s => String(s).replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// FT-J8 Run D: the cheaper alternative fare as banner/tooltip suffix
+const altNote = a => !a ? ""
+  : a.stops === "1+" ? ` · ${sgd(a.price)} with a stop`
+  : a.stops === 0 ? ` · nonstop ${sgd(a.price)}` : "";
 const fmtHM  = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Singapore",hour:"2-digit",minute:"2-digit",hour12:false});
 const fmtDay = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Singapore",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false});
 const fmtD   = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short"});
@@ -490,7 +494,7 @@ function bannerHtml(c,i,n,list){
   if (c.bestAhead){
     const b = c.bestAhead;
     const under = c.target != null && b.price <= c.target;
-    ahead = `<p class="ahead${under ? " go" : ""}">Cheapest in the next 10 months: ${esc(b.name)} ${sgd(b.price)}, ${fmtD.format(new Date(b.departure))} – ${fmtD.format(new Date(b.return))}${under ? " · under your target" : ""}</p>`;
+    ahead = `<p class="ahead${under ? " go" : ""}">Cheapest in the next 10 months: ${esc(b.name)}${b.via ? ` via ${esc(b.via)}` : ""} ${sgd(b.price)}, ${fmtD.format(new Date(b.departure))} – ${fmtD.format(new Date(b.return))}${under ? " · under your target" : ""}${altNote(b.alt)}</p>`;
   }
   const next = i < n - 1 ? list[i + 1] : null;
   const photo = c.photo
@@ -529,7 +533,7 @@ function rowHtml(c){
     : priced ? `No target set · ${rivalLine}` : rivalLine;
   const carrierName = c.carrier ? `<span class="carr"> · ${esc(c.carrier.name)}</span>` : "";
   const aheadRow = c.bestAhead
-    ? `<div class="leg${c.target != null && c.bestAhead.price <= c.target ? " ahead-go" : ""}">Best ahead: ${sgd(c.bestAhead.price)} on ${fmtD.format(new Date(c.bestAhead.departure))} (${esc(c.bestAhead.name)})</div>`
+    ? `<div class="leg${c.target != null && c.bestAhead.price <= c.target ? " ahead-go" : ""}">Best ahead: ${sgd(c.bestAhead.price)} on ${fmtD.format(new Date(c.bestAhead.departure))} (${esc(c.bestAhead.name)}${c.bestAhead.via ? " via " + esc(c.bestAhead.via) : ""})</div>`
     : "";
   const thumb = c.thumb
     ? `<img src="${esc(c.thumb)}" alt="" width="56" height="56">`
@@ -1367,7 +1371,8 @@ async function drawHistChart(p){
             title: items => fmtDT.format(pdate(rows[items[0].dataIndex].departure)),
             label: item => {
               const r = rows[item.dataIndex];
-              return `${r.name} ${sgd(r.price)} · back ${fmtD.format(pdate(r.return))}`;
+              const nm = r.via ? `${r.name} via ${r.via}` : r.name;
+              return `${nm} ${sgd(r.price)} · back ${fmtD.format(pdate(r.return))}${altNote(r.alt)}`;
             }
           }
         }

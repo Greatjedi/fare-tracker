@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, RootModel, field_validator, model_validator
@@ -110,6 +110,23 @@ class FareBrand(BaseModel):
     detail: str
 
 
+class RangeScanConfig(BaseModel):
+    """Daily range-scan mode (FT-J8). per_carrier = one search_dates call per
+    full-service airline (the original scan); all_airlines = one grid call per
+    window across every airline except the budget ones, then name the airline
+    for the cheapest few dates."""
+    mode: Literal["per_carrier", "all_airlines"] = "per_carrier"
+    max_stops: int = 1           # per direction, 0..2
+    identify_cheapest: int = 3   # dates per route+cabin to name (0..10)
+    # FT-J8 Run C: prefer the nonstop fare unless the one-stop-or-better
+    # fare saves at least BOTH thresholds (Samuel, 2026-12-10).
+    prefer_nonstop: bool = True
+    nonstop_min_saving_sgd: int = 50   # one-stop must be >= this much cheaper
+    nonstop_min_saving_pct: int = 10   # ...AND >= this % cheaper of nonstop
+    empty_retry_passes: int = 2        # extra passes over empty/failed windows
+    empty_retry_pause_s: int = 60      # pause before each extra pass
+
+
 class DestinationInfo(BaseModel):
     """Per-destination display metadata (self-hosters customize their cities)."""
     name: str | None = None
@@ -142,6 +159,10 @@ class AppConfig(BaseModel):
     # search set for that route; no entry means [primary_carrier].
     full_service: dict[str, list[str]] = Field(default_factory=dict)
     carriers: list[CarrierConfig]
+    # FT-J8 range scan: mode block (absent = per_carrier, exactly as before)
+    # and the budget airlines left out of the all-airlines scan.
+    range_scan: RangeScanConfig = Field(default_factory=RangeScanConfig)
+    budget_carriers: list[str] = Field(default_factory=list)
     baggage_profile: BaggageProfile = BaggageProfile()
     thresholds: Thresholds
     strategy: dict[str, str] = Field(default_factory=dict)
@@ -188,6 +209,17 @@ class AppConfig(BaseModel):
             if c.code == code:
                 return c
         raise KeyError(f"carrier {code!r} not in config")
+
+    def excluded_carriers(self) -> list[str]:
+        """Budget airlines excluded from the all-airlines scan: the union of
+        budget_carriers, lcc_reference_carriers and every carrier with
+        is_full_service false - upper-cased, de-duplicated, sorted."""
+        codes = {str(c).strip().upper()
+                 for c in (*self.budget_carriers, *self.lcc_reference_carriers)
+                 if str(c).strip()}
+        codes |= {c.code.strip().upper() for c in self.carriers
+                  if not c.is_full_service and c.code.strip()}
+        return sorted(codes)
 
 
 def default_config_path() -> str:

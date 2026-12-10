@@ -28,6 +28,7 @@ from fastapi.responses import JSONResponse
 from .. import db
 from ..config import AppConfig, Settings
 from .deps import get_config, get_db, get_settings
+from .summary import _alt_for
 
 router = APIRouter()
 
@@ -90,6 +91,29 @@ def _stats(prices: list[int]) -> dict | None:
     return out
 
 
+def _stops_via(conn: sqlite3.Connection, route: str, cabin: str,
+               scan_id: int) -> dict[str, tuple[int | None, str | None,
+                                                    int | None,
+                                                    int | None]]:
+    """(stops, via, nonstop_price, any_price) of the cheapest row per
+    departure date in a scan — the same row range_by_date picks (ties:
+    price, carrier code, id). Missing columns read None (old databases)."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(range_quotes)")}
+    names = ("stops", "via", "nonstop_price", "any_price")
+    select = ", ".join(f"rq.{n}" if n in cols else f"NULL AS {n}"
+                       for n in names)
+    rows = conn.execute(
+        f"SELECT rq.departure_date, {select} FROM range_quotes rq"
+        " WHERE rq.scan_id=? AND rq.route=? AND rq.cabin=?"
+        " AND rq.id = (SELECT r2.id FROM range_quotes r2"
+        "   WHERE r2.scan_id=rq.scan_id AND r2.route=rq.route"
+        "   AND r2.cabin=rq.cabin AND r2.departure_date=rq.departure_date"
+        "   ORDER BY r2.price_sgd, r2.carrier_code, r2.id LIMIT 1)",
+        (scan_id, route, cabin)).fetchall()
+    return {r["departure_date"]: tuple(r[n] for n in names)
+            for r in rows}
+
+
 def _daily(conn: sqlite3.Connection, route: str, cabin: str,
            tz: ZoneInfo) -> list[dict]:
     """One point per SGT day over the last DAILY_SCAN_LIMIT scans with rows,
@@ -140,13 +164,21 @@ def history(
                 (scan_id,)).fetchone()
             if scan is not None:
                 scanned_at = scan["completed_at"] or scan["started_at"]
-            by_date = [{"departure": r["departure_date"],
-                        "return": r["return_date"],
-                        "price": int(r["price_sgd"]),
-                        "code": r["carrier_code"],
-                        "name": r["carrier_name"]}
-                       for r in db.range_by_date(conn, route, cabin_u,
-                                                 scan_id)]
+            sv = _stops_via(conn, route, cabin_u, scan_id)
+            by_date = []
+            for r in db.range_by_date(conn, route, cabin_u, scan_id):
+                stops, via, ns_price, an_price = sv.get(
+                    r["departure_date"], (None, None, None, None))
+                by_date.append({
+                    "departure": r["departure_date"],
+                    "return": r["return_date"],
+                    "price": int(r["price_sgd"]),
+                    "code": r["carrier_code"],
+                    "name": r["carrier_name"],
+                    "stops": stops,
+                    "via": via,
+                    "alt": _alt_for(int(r["price_sgd"]), stops, ns_price,
+                                    an_price)})
             stats = _stats([d["price"] for d in by_date])
         info = config.destination_info.get(route)
         return {

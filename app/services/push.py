@@ -87,9 +87,12 @@ def alert_payload(config: AppConfig, route: str, cabin: str, target: int,
     city = config.destination_info[route].name \
         if route in config.destination_info else route
     cabin_word = "Economy" if cabin == "ECONOMY" else "Business"
+    # FT-J8: name the connection when the winning row has one
+    via = price.get("via")
+    via_text = f" via {via}" if via else ""
     return {
         "title": f"{city} {cabin_word.lower()} under S${target}",
-        "body": (f"{price['name']} S${price['price']:,} · "
+        "body": (f"{price['name']} S${price['price']:,}{via_text} · "
                  f"{_day_month(price['departure'])} \u2013 "
                  f"{_day_month(price['return'])}"),
         "url": f"/#{route}",

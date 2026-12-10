@@ -111,6 +111,17 @@ configured in `.env`; with both fields empty you just get the dashboard.
   `Asia/Singapore`) that queries **Google Flights data through the
   open-source [`flights` library](https://github.com/punitarani/fli)** (via
   Skiplagged first, Google Flights as fallback when `FLIGHT_PROVIDER=auto`).
+- After that it scans the next 10 months. With `range_scan.mode:
+  all_airlines` (the default in the bundled config) it looks at **every
+  airline except the budget ones** (`budget_carriers:` plus any carrier
+  marked `is_full_service: false`), with at most one stop each way, so a
+  cheaper full-service airline you never listed still shows up. It names the
+  airline for the cheapest few dates and shows the connection ("via KUL").
+  **Nonstop is preferred**: a one-stop fare only wins when it is at least
+  S$50 and 10 % cheaper (`nonstop_min_saving_sgd` / `_pct`); otherwise the
+  page shows the nonstop fare and mentions the cheaper one-stop. Searches
+  that come back empty are retried (`empty_retry_passes`). Set `mode:
+  per_carrier` to price only the airlines listed under `full_service:`.
 - It scrapes politely: **keep to ~20 destinations max** and keep the 8-second
   spacing between provider calls (`FLI_CALL_SPACING_SECONDS`). **Never run
   checks in parallel** — two overlapping scans get you throttled, not faster

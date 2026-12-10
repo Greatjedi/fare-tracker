@@ -41,3 +41,25 @@ class FlightProvider(ABC):
         Market-lowest series: the flexible calendar ignores airline filters,
         so points carry carrier_code=None, is_market_low=True.
         """
+
+    # ------------------------------------------------ all-airlines scan (FT-J8)
+    # Non-abstract: providers that do not support the all-airlines range
+    # scan stay valid; run_range_scan only calls these in all_airlines mode.
+
+    async def fetch_range_any(
+        self, route: str, cabin: Cabin, start: date, end: date,
+        stay_days: int, exclude: list[str], max_stops: int,
+    ) -> list[tuple[date, date, int]]:
+        """Cheapest (dep, ret, price) per date across all airlines except
+        `exclude`, <= max_stops stops each way."""
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support all-airlines scans")
+
+    async def identify(
+        self, route: str, cabin: Cabin, dep: date, ret: date,
+        exclude: list[str], max_stops: int,
+    ) -> dict | None:
+        """Name the airline behind a grid price: {code, name, stops, via,
+        price} or None."""
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support all-airlines scans")

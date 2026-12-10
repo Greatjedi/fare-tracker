@@ -394,6 +394,45 @@ def test_sender_under_target_sends_once(monkeypatch, tmp_path):
     conn.close()
 
 
+def test_alert_payload_body_with_and_without_via():
+    """FT-J8: the body names the connection when via is set, else unchanged."""
+    config = load_config(CONFIG)
+    base = {"name": "Singapore Airlines", "price": 342,
+            "departure": "2027-01-03", "return": "2027-01-15",
+            "stops": None, "via": None}
+    no_via = push_svc.alert_payload(config, "HKG", "ECONOMY", 400,
+                                    dict(base))
+    assert no_via["body"] == "Singapore Airlines S$342 \u00b7 " \
+        "3 Jan \u2013 15 Jan"
+    with_via = push_svc.alert_payload(config, "HKG", "ECONOMY", 400,
+                                      {**base, "via": "CAN"})
+    assert with_via["body"] == "Singapore Airlines S$342 via CAN \u00b7 " \
+        "3 Jan \u2013 15 Jan"
+    # a legacy price dict without the via key at all must not crash
+    legacy = push_svc.alert_payload(config, "HKG", "ECONOMY", 400,
+                                    {k: v for k, v in base.items()
+                                     if k != "via"})
+    assert legacy["body"] == no_via["body"]
+
+
+def test_sender_body_includes_via_from_labelled_row(monkeypatch, tmp_path):
+    """The sender's shared _alert_price feeds alert_payload: a labelled
+    range row reaches the push body as 'via CAN'."""
+    conn, settings, now, dep = _sender_setup(tmp_path, monkeypatch)
+    scan = _scan(conn, now)
+    db.insert_range_quotes_any(conn, [(
+        scan, _ts(now), "HKG", "ECONOMY", "SQ", "Singapore Airlines",
+        dep, "2027-01-15", 342, "fli", 1, "CAN")])
+    sub_id = _sub(conn)
+    _alert_row(conn, sub_id)
+    counts, calls = _run_sender(conn, settings, monkeypatch)
+    assert counts["sent"] == 1
+    payload = json.loads(calls[0]["data"])
+    assert payload["body"].startswith(
+        "Singapore Airlines S$342 via CAN \u00b7 ")
+    conn.close()
+
+
 def test_sender_drop_of_10_resends(monkeypatch, tmp_path):
     conn, settings, now, dep = _sender_setup(tmp_path, monkeypatch)
     _quote(conn, _scan(conn, now), 342, dep)

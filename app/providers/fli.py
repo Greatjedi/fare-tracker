@@ -25,6 +25,7 @@ Behaviour kept from the 2026-12-07 rewrite, verified by hand:
 from __future__ import annotations
 
 import asyncio
+import logging
 import urllib.parse
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -41,17 +42,21 @@ from fli.core import (
 )
 from fli.core.parsers import ParseError
 from fli.models import (
+    Airline,
     DateSearchFilters,
     FlightSearchFilters,
     PassengerInfo,
     TripType,
 )
+from fli.models.airline import AIRLINE_NAMES
 from fli.search import SearchDates, SearchFlights, SearchHTTPError
 
 from ..models import CalendarPoint, Cabin, FareQuote
 from .base import FlightProvider, ProviderUnavailable, RateLimited
 
 RETRYABLE_HINTS = ("1015", "429", "rate limit", "500", "502", "503")
+
+log = logging.getLogger(__name__)
 
 
 def _resolve_airports(codes: str) -> list:
@@ -134,6 +139,110 @@ def _outbound(legs, return_date: date):
         return legs
     cut = return_date.isoformat()
     return [l for l in legs if str(l.get("departure_time", ""))[:10] < cut]
+
+
+def _known_airlines(codes: list[str] | None) -> list | None:
+    """Airline enum members for `codes`, SKIPPING (with ONE warning) every
+    code fli does not know. None/empty -> None. Never raises for unknowns.
+
+    Digit-leading codes resolve under an underscore-prefixed enum member
+    ("3K" -> Airline._3K), the same rule as fli.core.parsers.parse_airlines.
+    """
+    if not codes:
+        return None
+    known: list = []
+    skipped: list[str] = []
+    for raw in codes:
+        code = str(raw).strip().upper()
+        if not code:
+            continue
+        member = getattr(
+            Airline,
+            f"_{code}" if code[0].isdigit() else code,
+            None)
+        if member is None:
+            skipped.append(code)
+        else:
+            known.append(member)
+    if skipped:
+        log.warning("fli: skipped unknown airline codes: %s",
+                    ", ".join(skipped))
+    return known or None
+
+
+def _parse_range_rows(rows: list | None,
+                      stay_days: int) -> list[tuple[date, date, int]]:
+    """search_dates `dates[]` rows -> (dep, ret, price). `date` is
+    [departure, return]; a row without its return falls back to departure
+    + stay_days. Shared by fetch_range and fetch_range_any (FT-J8)."""
+    out: list[tuple[date, date, int]] = []
+    for row in rows or []:
+        price = row.get("price")
+        raw = row.get("date")
+        if price is None or not raw or not isinstance(raw, list) or not raw[0]:
+            continue
+        dep = date.fromisoformat(str(raw[0])[:10])
+        if len(raw) > 1 and raw[1]:
+            ret = date.fromisoformat(str(raw[1])[:10])
+        else:
+            ret = dep + timedelta(days=stay_days)
+        out.append((dep, ret, int(price)))
+    return out
+
+
+def _airport_code(value: Any) -> str:
+    """Airport enum member or bare string -> its code."""
+    return str(getattr(value, "name", value))
+
+
+def _label_key(info: dict, target_price: int | None) -> tuple:
+    """Sort key picking the label to return: closest to the grid price
+    when a target is known (ties: cheaper), else cheapest outright."""
+    if not target_price:
+        return (0, info["price"])
+    return (abs(info["price"] - target_price), info["price"])
+
+
+def _itinerary_info(row: dict, ret: date | None, excl: set[str],
+                    max_stops: int, names: dict) -> dict | None:
+    """Label dict {code, name, stops, via, price} for one serialized flight
+    row, or None when the row is unusable (no price, an excluded airline on
+    any leg, or more than `max_stops` stops in a journey). `ret` None =
+    one-way row (outbound legs only)."""
+    if not row or row.get("price") is None:
+        return None
+    legs = row.get("legs") or []
+    if not legs:
+        return None
+    if ret is not None:
+        out_legs = _outbound(legs, ret)
+        ret_legs = legs[len(out_legs):]
+        if not out_legs or not ret_legs:
+            return None
+    else:
+        out_legs, ret_legs = legs, []
+    codes = [(leg.get("airline_code") or "").upper() for leg in legs]
+    if any(code in excl for code in codes):
+        return None
+    out_stops = max(len(out_legs) - 1, 0)
+    ret_stops = max(len(ret_legs) - 1, 0)
+    if out_stops > max_stops or ret_stops > max_stops:
+        return None
+    ordered: list[str] = []
+    for code in codes:
+        name = names.get(code) or AIRLINE_NAMES.get(code, code)
+        if name not in ordered:
+            ordered.append(name)
+    name = (" + ".join(ordered[:2]) + " + others") if len(ordered) > 2 \
+        else " + ".join(ordered)
+    via = [_airport_code(leg["departure_airport"]) for leg in out_legs[1:]]
+    return {
+        "code": legs[0].get("airline_code") or "",
+        "name": name,
+        "stops": max(out_stops, ret_stops),
+        "via": ",".join(via) if via else None,
+        "price": int(row["price"]),
+    }
 
 
 class FliProvider(FlightProvider):
@@ -223,6 +332,7 @@ class FliProvider(FlightProvider):
             stops=parse_max_stops(args.get("max_stops", "ANY")),
             seat_type=parse_cabin_class(args.get("cabin_class", "ECONOMY")),
             airlines=parse_airlines(args.get("airlines")),
+            airlines_exclude=_known_airlines(args.get("exclude_airlines")),
             from_date=args["start_date"],
             to_date=args["end_date"],
             duration=(args.get("trip_duration")
@@ -255,6 +365,7 @@ class FliProvider(FlightProvider):
             stops=parse_max_stops(args.get("max_stops", "ANY")),
             seat_type=parse_cabin_class(args.get("cabin_class", "ECONOMY")),
             airlines=parse_airlines(args.get("airlines")),
+            airlines_exclude=_known_airlines(args.get("exclude_airlines")),
             sort_by=parse_sort_by(args.get("sort_by", "CHEAPEST")),
         )
         flights = SearchFlights().search(
@@ -401,19 +512,86 @@ class FliProvider(FlightProvider):
                                             self._search_dates_args(
                                                 route, cabin, start, end,
                                                 stay_days, [code]), "dates")
-        out: list[tuple[date, date, int]] = []
-        for row in data.get("dates", []):
-            price = row.get("price")
-            raw = row.get("date")
-            if price is None or not raw or not isinstance(raw, list) or not raw[0]:
+        return _parse_range_rows(data.get("dates"), stay_days)
+
+    # ------------------------------------------------- all-airlines scan (FT-J8)
+
+    async def fetch_range_any(
+        self, route: str, cabin: Cabin, start: date, end: date,
+        stay_days: int, exclude: list[str], max_stops: int,
+    ) -> list[tuple[date, date, int]]:
+        """Cheapest (dep, ret, price) per date across all airlines except
+        `exclude`, <= max_stops stops each way. Same row parsing as
+        fetch_range."""
+        args = self._search_dates_args(route, cabin, start, end, stay_days,
+                                       None)
+        args["exclude_airlines"] = list(exclude or [])
+        args["max_stops"] = max_stops
+        data = await self._call_retry_empty("search_dates", args, "dates")
+        return _parse_range_rows(data.get("dates"), stay_days)
+
+    async def identify(
+        self, route: str, cabin: Cabin, dep: date, ret: date,
+        exclude: list[str], max_stops: int,
+        target_price: int | None = None,
+    ) -> dict | None:
+        """Name the airline behind a grid price: round-trip search_flights
+        with the same exclusions/stops, sorted CHEAPEST. Without
+        `target_price` the cheapest usable itinerary (no excluded leg on
+        either journey, <= max_stops stops each way) wins. With it, the
+        itinerary whose price is CLOSEST to the target wins (exact match
+        wins; ties: cheaper) and is accepted only within 5 % of the
+        target — a farther one is the wrong airline and is rejected.
+        Returns {code, name, stops, via, price} or None. Round-trip
+        search_flights has returned 0 rows before, so a rejected/empty
+        round trip falls back to a ONE-WAY search on `dep` (routing
+        truth only): `price` is then None."""
+        args = {
+            "origin": self.origin,
+            "destination": ",".join(self._dests(route)),
+            "departure_date": dep.isoformat(),
+            "return_date": ret.isoformat(),
+            "cabin_class": cabin,
+            "exclude_airlines": list(exclude or []),
+            "max_stops": max_stops,
+            "sort_by": "CHEAPEST",
+            "passengers": 1,
+            "currency": "SGD",
+        }
+        data = await self._call_spaced("search_flights", args)
+        best = self._label_candidate(data.get("flights"), ret, exclude,
+                                     max_stops, target_price)
+        if best is not None:
+            return best
+        one_way = {k: v for k, v in args.items() if k != "return_date"}
+        data = await self._call_spaced("search_flights", one_way)
+        best = self._label_candidate(data.get("flights"), None, exclude,
+                                     max_stops)
+        if best is not None:
+            best["price"] = None
+        return best
+
+    def _label_candidate(self, rows: list | None, ret: date | None,
+                         exclude: list[str], max_stops: int,
+                         target_price: int | None = None) -> dict | None:
+        """Usable itinerary label among `rows`: the cheapest one, or — with
+        `target_price` — the one closest to the target (exact match wins,
+        ties: cheaper), accepted only within 5 % of the target. None when
+        nothing usable (or nothing close enough) came back."""
+        excl = {str(c).strip().upper() for c in (exclude or []) if str(c).strip()}
+        best: dict | None = None
+        for row in rows or []:
+            info = _itinerary_info(row, ret, excl, max_stops,
+                                   self.carrier_names)
+            if info is None:
                 continue
-            dep = date.fromisoformat(str(raw[0])[:10])
-            if len(raw) > 1 and raw[1]:
-                ret = date.fromisoformat(str(raw[1])[:10])
-            else:
-                ret = dep + timedelta(days=stay_days)
-            out.append((dep, ret, int(price)))
-        return out
+            if best is None or _label_key(info, target_price) \
+                    < _label_key(best, target_price):
+                best = info
+        if best is not None and target_price \
+                and abs(best["price"] - target_price) > target_price * 0.05:
+            return None  # farther than 5 %: this is not the grid airline
+        return best
 
     async def fetch_route_fares(
         self, route: str, cabin: Cabin, departure_date: date, return_date: date,

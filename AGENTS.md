@@ -57,6 +57,11 @@ Set at minimum:
     means "primary only". Explain to the human: full-service fares include a
     checked bag; rivals are priced *plus* a bag (from `carriers:` baggage
     fees) so the comparison is honest.
+- `range_scan:` / `budget_carriers:` — the bundled config scans every
+  airline except the budget ones (`mode: all_airlines`), so `full_service:`
+  matters only for the near-date check and for `mode: per_carrier`. Add any
+  budget airline that serves the human's routes to `budget_carriers` so it is
+  never counted as full-service.
 - `carriers:` — one entry per carrier used anywhere above, with
   `is_full_service` (true/false) and a `baggage:` block (`checked_included`,
   `checked_kg`, `extra_bag_fee_sgd_per_leg`, ...). **If you cannot confirm a

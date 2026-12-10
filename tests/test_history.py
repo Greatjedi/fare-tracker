@@ -80,7 +80,54 @@ def test_history_by_date_cheapest_across_carriers(client):
     assert [d["departure"] for d in by_date] == ["2027-01-10", "2027-02-10"]
     assert by_date[0] == {"departure": "2027-01-10",
                           "return": "2027-01-22", "price": 450,
-                          "code": "SQ", "name": "Singapore Airlines"}
+                          "code": "SQ", "name": "Singapore Airlines",
+                          "stops": None, "via": None, "alt": None}
+
+
+def test_history_by_date_carries_stops_and_via_from_labelled_row(client):
+    """FT-J8: a labelled all-airlines row exposes stops and via in byDate."""
+    conn = _conn(client)
+    now = datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)
+    scan = _scan(conn, now)
+    db.insert_range_quotes_any(conn, [(scan, _ts(now), "HKG", "ECONOMY",
+                                       "CZ", "China Southern Airlines",
+                                       "2027-01-10", "2027-01-22", 450,
+                                       "fli", 1, "CAN")])
+    _rq(conn, scan, "HKG", "ECONOMY", "TR", "Scoot",
+        "2027-02-10", "2027-02-22", 300)  # old-style row: stops/via NULL
+    conn.close()
+    by_date = _body(client)["byDate"]
+    assert by_date[0]["code"] == "CZ"
+    assert by_date[0]["stops"] == 1 and by_date[0]["via"] == "CAN"
+    assert by_date[0]["alt"] is None  # no grid prices -> no alt
+    assert by_date[1]["stops"] is None and by_date[1]["via"] is None
+    assert by_date[1]["alt"] is None
+
+
+def test_history_by_date_carries_alt_from_grid_prices(client):
+    """FT-J8 Run D: byDate items expose alt like bestAhead — the cheaper
+    one-stop when a nonstop was chosen, the nonstop when a one-stop
+    (or unlabelled) fare was chosen, null when the grids say nothing."""
+    conn = _conn(client)
+    now = datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)
+    scan = _scan(conn, now)
+    db.insert_range_quotes_any(conn, [
+        # nonstop chosen S$500, one-stop grid cheaper at S$470
+        (scan, _ts(now), "HKG", "ECONOMY", "CZ", "China Southern Airlines",
+         "2027-01-10", "2027-01-22", 500, "fli", 0, None, 500, 470),
+        # unlabelled one-stop-or-unknown chosen S$470, nonstop S$445
+        (scan, _ts(now), "HKG", "ECONOMY", "ANY", "Full-service airline",
+         "2027-02-10", "2027-02-22", 470, "fli", None, None, 445, 470),
+        # nonstop chosen, no cheaper any-grid -> null
+        (scan, _ts(now), "HKG", "ECONOMY", "SQ", "Singapore Airlines",
+         "2027-03-10", "2027-03-22", 460, "fli", 0, None, 460, 460),
+    ])
+    conn.close()
+    by_date = _body(client)["byDate"]
+    assert [d["alt"] for d in by_date] == [
+        {"price": 470, "stops": "1+"},
+        {"price": 445, "stops": 0},
+        None]
 
 
 def test_history_by_date_tie_goes_to_lowest_carrier_code(client):
@@ -113,7 +160,8 @@ def test_history_newest_scan_with_rows_wins_over_older(client):
     body = _body(client)
     assert body["byDate"] == [{"departure": "2027-01-10",
                                "return": "2027-01-22", "price": 700,
-                               "code": "SQ", "name": "Singapore Airlines"}]
+                               "code": "SQ", "name": "Singapore Airlines",
+                               "stops": None, "via": None, "alt": None}]
     assert body["scannedAt"] == _ts(now - timedelta(days=1)
                                     + timedelta(minutes=10))
 
