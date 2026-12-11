@@ -669,6 +669,55 @@ def test_labelling_continues_until_identify_cheapest_labels(conn):
         ("PVG", "ECONOMY", 2), ("PVG", "BUSINESS", 2)}
 
 
+def test_labels_carry_forward_from_previous_scan_without_searching(conn):
+    """Scan 1 labels normally; scan 2 sees the same grid prices but every
+    identify fails (end-of-scan throttling): the labels of scan 1 carry
+    over for the same date + price, and no identify call is spent."""
+    cfg = _two_route_all_airlines_config()
+    _run(run_range_scan(conn, cfg, MockProvider(), today=TODAY,
+                        sleep=_sleeper()))
+
+    class _Dead(MockProvider):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.calls = []
+
+        async def identify(self, route, cabin, dep, ret, exclude, max_stops,
+                           target_price=None):
+            self.calls.append((route, cabin, dep))
+            return None
+
+    provider = _Dead()
+    _run(run_range_scan(conn, cfg, provider, today=TODAY, sleep=_sleeper()))
+    first, second = [r[0] for r in conn.execute(
+        "SELECT id FROM range_scans ORDER BY id")]
+    def labels(scan):
+        return {(r["route"], r["cabin"], r["departure_date"],
+                 r["carrier_code"], r["price_sgd"]) for r in conn.execute(
+            "SELECT * FROM range_quotes WHERE scan_id=? AND carrier_code<>'ANY'",
+            (scan,))}
+    assert labels(second) == labels(first) and len(labels(first)) == 2 * 2 * 2
+    assert provider.calls == []
+
+
+def test_label_not_carried_forward_when_price_changed(conn):
+    cfg = _two_route_all_airlines_config()
+    _run(run_range_scan(conn, cfg, MockProvider(), today=TODAY,
+                        sleep=_sleeper()))
+    conn.execute("UPDATE range_quotes SET price_sgd = price_sgd + 1")
+    conn.commit()
+
+    class _Dead(MockProvider):
+        async def identify(self, *a, **k):
+            return None
+
+    _run(run_range_scan(conn, cfg, _Dead(), today=TODAY, sleep=_sleeper()))
+    last = conn.execute("SELECT MAX(id) FROM range_scans").fetchone()[0]
+    assert conn.execute(
+        "SELECT COUNT(*) FROM range_quotes WHERE scan_id=? AND carrier_code<>'ANY'",
+        (last,)).fetchone()[0] == 0
+
+
 # ------------------------------------------- C5: headline tie prefers label
 
 def test_best_ahead_tie_prefers_labelled_row(conn):

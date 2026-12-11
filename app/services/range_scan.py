@@ -219,6 +219,23 @@ async def _scan_all_airlines(conn, app: AppConfig, fli_provider, scan_id: int,
             "errors": errors}
 
 
+def _previous_label(conn: sqlite3.Connection, scan_id: int, route: str,
+                    cabin: str, dep_str: str, price: int,
+                    stops: int | None) -> sqlite3.Row | None:
+    """The newest earlier all-airlines label (rows carrying nonstop_price or
+    any_price) for this route/cabin/departure date at exactly this price, or
+    None. A nonstop-chosen row (stops 0) only reuses a nonstop label; a row
+    whose stops are still unknown (NULL) may reuse any label."""
+    return conn.execute(
+        "SELECT carrier_code, carrier_name, stops, via FROM range_quotes"
+        " WHERE scan_id < ? AND route=? AND cabin=? AND departure_date=?"
+        " AND price_sgd=? AND carrier_code <> 'ANY'"
+        " AND (nonstop_price IS NOT NULL OR any_price IS NOT NULL)"
+        " AND (? IS NOT 0 OR stops = 0)"
+        " ORDER BY scan_id DESC LIMIT 1",
+        (scan_id, route, cabin, dep_str, price, stops)).fetchone()
+
+
 async def _label_cheapest_dates(conn: sqlite3.Connection, app: AppConfig,
                                 fli_provider, scan_id: int, route: str,
                                 cabin: str) -> tuple[int, list[str]]:
@@ -254,6 +271,17 @@ async def _label_cheapest_dates(conn: sqlite3.Connection, app: AppConfig,
         if labelled >= cfg.identify_cheapest \
                 or attempts >= 2 * cfg.identify_cheapest:
             break
+        prev = _previous_label(conn, scan_id, route, cabin, dep_str,
+                               grid_price, stops)
+        if prev is not None:
+            # Same date, same price, same stop class in an earlier
+            # all-airlines scan: reuse its label, no search spent (the end
+            # of a scan is where Google throttling leaves identify empty).
+            db.label_range_quote(conn, scan_id, route, cabin, dep_str,
+                                 prev["carrier_code"], prev["carrier_name"],
+                                 prev["stops"], prev["via"])
+            labelled += 1
+            continue
         attempts += 1
         calls += 1
         try:
@@ -268,6 +296,8 @@ async def _label_cheapest_dates(conn: sqlite3.Connection, app: AppConfig,
             errors.append(f"{route}/{cabin}/identify {dep_str}: {exc}")
             continue
         if not info:
+            log.info("range scan identify %s/%s %s: no matching itinerary",
+                     route, cabin, dep_str)
             continue
         price = info.get("price")
         if price is not None and grid_price:
